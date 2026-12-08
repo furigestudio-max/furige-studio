@@ -174,9 +174,6 @@
         #pdfCaptureArea.pdf-export-mode #analysisContent {
             grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         }
-        #pdfCaptureArea.pdf-export-mode #detailedReportContent {
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        }
 
         @media print {
             .no-print { display: none !important; }
@@ -461,7 +458,7 @@
                             </button>
                         </div>
                     </div>
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 md:gap-6" id="detailedReportContent"></div>
+                    <div class="flex flex-col gap-5 md:gap-6" id="detailedReportContent"></div>
                 </div>
             </div>
         </div>

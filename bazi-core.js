@@ -483,15 +483,61 @@ function analyzeBranchInteractions(p) {
   return { chongs, he6, he3, xings, hais };
 }
 
-function computeRecentFlowYears(currentYear, birthYear, p) {
-  const list = [];
+function analyzeGzVsChart(g, z, p) {
+  const ganHeMap = { "甲": "己", "己": "甲", "乙": "庚", "庚": "乙", "丙": "辛", "辛": "丙", "丁": "壬", "壬": "丁", "戊": "癸", "癸": "戊" };
   const chongMap = { "子": "午", "午": "子", "丑": "未", "未": "丑", "寅": "申", "申": "寅", "卯": "酉", "酉": "卯", "辰": "戌", "戌": "辰", "巳": "亥", "亥": "巳" };
   const he6Map = { "子": "丑", "丑": "子", "寅": "亥", "亥": "寅", "卯": "戌", "戌": "卯", "辰": "酉", "酉": "辰", "巳": "申", "申": "巳", "午": "未", "未": "午" };
-  const pillars = [
-    { label: "年支", z: p.yZ }, { label: "月支", z: p.mZ },
-    { label: "日支", z: p.dZ }, { label: "時支", z: p.hZ }
+  const haiMap = { "子": "未", "未": "子", "丑": "午", "午": "丑", "寅": "巳", "巳": "寅", "卯": "辰", "辰": "卯", "申": "亥", "亥": "申", "酉": "戌", "戌": "酉" };
+  const luMap = { "甲": "寅", "乙": "卯", "丙": "巳", "丁": "午", "戊": "巳", "己": "午", "庚": "申", "辛": "酉", "壬": "亥", "癸": "子" };
+
+  const stems = [
+    { label: "年干", v: p.yG, tg: getTenGod(p.dG, p.yG) },
+    { label: "月干", v: p.mG, tg: getTenGod(p.dG, p.mG) },
+    { label: "日干", v: p.dG, tg: "日主" },
+    { label: "時干", v: p.hG, tg: getTenGod(p.dG, p.hG) }
+  ];
+  const branches = [
+    { label: "年支", v: p.yZ },
+    { label: "月支", v: p.mZ },
+    { label: "日支", v: p.dZ },
+    { label: "時支", v: p.hZ }
   ];
 
+  const ganHe = [];
+  stems.forEach(s => {
+    if (ganHeMap[g] === s.v) {
+      ganHe.push(`${g}${s.v}合（合${s.label}${s.tg}）`);
+    }
+  });
+
+  const chongs = [];
+  const he6 = [];
+  const hais = [];
+  const xings = [];
+  const zSet = new Set([p.yZ, p.mZ, p.dZ, p.hZ, z]);
+  const origZSet = new Set([p.yZ, p.mZ, p.dZ, p.hZ]);
+
+  branches.forEach(b => {
+    if (chongMap[z] === b.v) chongs.push(`${z}${b.v}沖（沖${b.label}）`);
+    if (he6Map[z] === b.v) he6.push(`${z}${b.v}合（合${b.label}）`);
+    if (haiMap[z] === b.v) hais.push(`${z}${b.v}害（害${b.label}）`);
+  });
+
+  if (["丑", "戌", "未"].every(x => zSet.has(x)) && !["丑", "戌", "未"].every(x => origZSet.has(x))) {
+    xings.push("引動「丑戌未三刑」");
+  }
+  if (["寅", "巳", "申"].every(x => zSet.has(x)) && !["寅", "巳", "申"].every(x => origZSet.has(x))) {
+    xings.push("引動「寅巳申三刑」");
+  }
+
+  const isLu = luMap[p.dG] === z;
+  const fuyin = branches.filter(b => b.v === z).map(b => b.label);
+
+  return { ganHe, chongs, he6, hais, xings, isLu, fuyin };
+}
+
+function computeRecentFlowYears(currentYear, birthYear, p) {
+  const list = [];
   for (let offset = 0; offset < 3; offset++) {
     const y = currentYear + offset;
     const gz = Solar.fromYmd(y, 6, 15).getLunar().getYearInGanZhi();
@@ -500,11 +546,8 @@ function computeRecentFlowYears(currentYear, birthYear, p) {
     const ganTenGod = getTenGod(p.dG, g);
     const zhiMainStem = (hiddenStems[z] || [])[0] || "";
     const zhiTenGod = getTenGod(p.dG, zhiMainStem);
-    const hits = [];
-    pillars.forEach(item => {
-      if (chongMap[z] === item.z) hits.push(`沖${item.label}${item.z}`);
-      if (he6Map[z] === item.z) hits.push(`合${item.label}${item.z}`);
-    });
+    const inter = analyzeGzVsChart(g, z, p);
+    const hits = [...inter.ganHe, ...inter.chongs, ...inter.he6, ...inter.hais, ...inter.xings];
     list.push({
       year: y,
       age: Math.max(0, y - birthYear),
@@ -513,10 +556,94 @@ function computeRecentFlowYears(currentYear, birthYear, p) {
       z,
       ganTenGod,
       zhiTenGod,
-      hits
+      hits,
+      inter
     });
   }
   return list;
+}
+
+function computeHistoricalMilestones(currentYear, birthYear, p, sequence, strengthInfo) {
+  const ageNow = currentYear - birthYear;
+  if (ageNow < 18) return [];
+  const items = [];
+  const currIdx = sequence.findIndex(s => currentYear >= s.year && currentYear < s.year + 10);
+
+  // 1. 上一步大運轉折回顧
+  if (currIdx > 0) {
+    const prev = sequence[currIdx - 1];
+    const inter = analyzeGzVsChart(prev.gz[0], prev.gz[1], p);
+    const gEl = FiveElements[prev.gz[0]];
+    const zEl = FiveElements[prev.gz[1]];
+    const isFav = strengthInfo.favEls.includes(gEl) || strengthInfo.favEls.includes(zEl);
+    const highlights = [];
+    if (inter.isLu) highlights.push("祿神到位助身");
+    if (inter.ganHe.length) highlights.push(inter.ganHe[0]);
+    if (inter.chongs.length) highlights.push(inter.chongs[0]);
+    if (inter.xings.length) highlights.push(inter.xings[0]);
+    items.push({
+      period: `${prev.year}–${prev.year + 9}年（${prev.age}–${prev.age + 9}歲，${prev.gz}大運）`,
+      desc: isFav
+        ? `步入「${prev.gz}」運${highlights.length ? `（${highlights.join("、")}）` : ""}，喜用得力，應是您走出早期壓力、專業定位逐漸清晰並建立個人口碑的重要轉折十年。`
+        : `在「${prev.gz}」運期間${highlights.length ? `（${highlights.join("、")}）` : ""}，外在歷練與調整較多，屬於累積實力、重新校準方向的重要打底階段。`
+    });
+  }
+
+  // 2. 過去 12 年內「刑沖最顯著」的考驗年份
+  let stressYear = null;
+  let maxScore = 0;
+  for (let y = Math.max(birthYear + 18, currentYear - 12); y <= currentYear - 1; y++) {
+    const gz = Solar.fromYmd(y, 6, 15).getLunar().getYearInGanZhi();
+    const inter = analyzeGzVsChart(gz[0], gz[1], p);
+    const gEl = FiveElements[gz[0]];
+    const zEl = FiveElements[gz[1]];
+    let score = inter.xings.length * 4 + inter.chongs.length * 3 + inter.hais.length;
+    if (strengthInfo.avoidEls.includes(gEl)) score += 2;
+    if (strengthInfo.avoidEls.includes(zEl)) score += 2;
+    if (score > maxScore) {
+      maxScore = score;
+      stressYear = { year: y, age: y - birthYear, gz, inter };
+    }
+  }
+  if (stressYear && maxScore >= 4) {
+    const triggers = [...stressYear.inter.chongs, ...stressYear.inter.xings, ...stressYear.inter.hais].slice(0, 2).join("、");
+    items.push({
+      period: `${stressYear.year}年（${stressYear.gz}年，實歲 ${stressYear.age} 歲）`,
+      desc: `該年流年與原局構成「${triggers}」，壓力或變動能量達到階段高峰；當年於工作責任、家庭事務、人際變動或財務決策上，應曾經歷一次明顯的考驗或重大抉擇。`
+    });
+  }
+
+  // 3. 當前大運剛交接的起點（若在近 1-7 年內換運）
+  if (currIdx >= 0) {
+    const curr = sequence[currIdx];
+    if (curr.year <= currentYear && currentYear - curr.year <= 7 && curr.year > birthYear + 15) {
+      items.push({
+        period: `${curr.year}–${Math.min(currentYear, curr.year + 1)}年（${curr.age}–${curr.age + 1}歲，交接 ${curr.gz} 大運）`,
+        desc: `正值十年大運換運之際，氣場由前運轉入「${curr.gz}」運，這段期間應有明顯的新方向展開、角色轉換、自立規劃或心境升級的感受。`
+      });
+    }
+  }
+
+  // 4. 近 1–3 年內有明顯合動或伏吟的年份
+  for (let y = currentYear - 1; y >= Math.max(birthYear + 18, currentYear - 3); y--) {
+    if (stressYear && stressYear.year === y) continue;
+    const gz = Solar.fromYmd(y, 6, 15).getLunar().getYearInGanZhi();
+    const inter = analyzeGzVsChart(gz[0], gz[1], p);
+    if (inter.ganHe.length || inter.he6.length || inter.fuyin.length) {
+      const notes = [
+        ...inter.ganHe,
+        ...inter.he6,
+        ...(inter.fuyin.length ? [`引動${inter.fuyin.join("、")}`] : [])
+      ].slice(0, 2).join("、");
+      items.push({
+        period: `${y}年（${gz}年，實歲 ${y - birthYear} 歲）`,
+        desc: `流年干支與原局產生「${notes}」，當年於事業布局、合作關係或資產／居所相關事務上，應有具體推動或階段性調整。`
+      });
+      break;
+    }
+  }
+
+  return items;
 }
 
 function analyzeStrengthAndYongShen(p, counts, interactions) {
@@ -747,10 +874,12 @@ function generateComprehensiveAnalysis(d) {
   const flowTenGod = getTenGod(d.p.dG, currentYearGan);
 
   const strengthInfo = analyzeStrengthAndYongShen(d.p, counts, d.branchInteractions || { chongs: [], he6: [], he3: [], xings: [], hais: [] });
+  const historicalMilestones = computeHistoricalMilestones(d.currentYear, d.year, d.p, d.sequence, strengthInfo);
 
   const ctx = {
     counts,
     strengthInfo,
+    historicalMilestones,
     climate,
     currentPattern,
     maxEl,

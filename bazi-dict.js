@@ -292,6 +292,21 @@ window.BAZI_ELEMENT_META = {
   water: { name: "水", colors: "深藍、黑色、藏青系", dir: "北方", organ: "腎臟、泌尿與內分泌循環" }
 };
 
+window.BAZI_STEM_IMAGERY = {
+  "甲": "陽木，如參天棟樑之木", "乙": "陰木，如柔韌花草藤蔓",
+  "丙": "陽火，如旭日烈陽之火", "丁": "陰火，如溫潤燈燭星火",
+  "戊": "陽土，如厚重高山城牆", "己": "陰土，如溫良田園沃土",
+  "庚": "陽金，如剛健刀劍礦鐵", "辛": "陰金，如精緻珠玉首飾",
+  "壬": "陽水，如浩瀚江河大海", "癸": "陰水，如細膩雨露清泉"
+};
+
+window.BAZI_MONTH_SEASON = {
+  "寅": "孟春正月", "卯": "仲春二月", "辰": "季春三月",
+  "巳": "孟夏四月", "午": "仲夏五月", "未": "季夏六月",
+  "申": "孟秋七月", "酉": "仲秋八月", "戌": "季秋九月",
+  "亥": "孟冬十月", "子": "仲冬十一月", "丑": "季冬十二月"
+};
+
 window.buildDetailedBaziReport = function(style, dict, d, ctx) {
   const isClassic = style === "classical";
   const s = ctx.strengthInfo;
@@ -301,132 +316,294 @@ window.buildDetailedBaziReport = function(style, dict, d, ctx) {
   const yTG = getTenGod(d.p.dG, d.p.yG);
   const mTG = getTenGod(d.p.dG, d.p.mG);
   const hTG = getTenGod(d.p.dG, d.p.hG);
+  const monthMainStem = (hiddenStems[d.p.mZ] || [])[0] || "";
+  const monthMainTG = getTenGod(d.p.dG, monthMainStem);
   const dayZMain = (hiddenStems[d.p.dZ] || [])[0] || "";
   const dayZTG = getTenGod(d.p.dG, dayZMain);
 
   const favText = elNames(s.favEls);
-  const avoidText = s.avoidEls.length ? elNames(s.avoidEls) : "無明顯單一忌神（重流通平衡）";
+  const avoidText = s.avoidEls.length ? elNames(s.avoidEls) : "無明顯單一忌神（以五行流通平衡為主）";
 
-  // 1. 日主旺衰與性格特質
-  const sec1Html = isClassic
-    ? `<p>日主「<strong>${d.p.dG}${getElementText(s.dayEl)}</strong>」生於<strong>${d.p.mZ}月</strong>（${ctx.climate}），論三得之勢：月令<strong>${s.deLing ? "得令" : "不得令"}</strong>、四支藏干<strong>${s.deDi ? "得地通根" : "根氣偏淺"}</strong>、天干透出<strong>${s.deShi ? "得勢生扶" : "外助偏弱"}</strong>（生扶比例約 ${s.supportPct}%），綜合評斷為「<strong>${s.strengthLabel}</strong>」。</p>
-       <p>依《滴天髓》氣勢流通之理：${dict.dayMaster[d.p.dG]?.personality || ""} ${dict.dayMaster[d.p.dG]?.style || ""}${s.hasSealHe ? ` 尤妙在地支合化「${getElementText(s.sealEl)}」印生身，危機每能轉化為助力。` : ""}</p>`
-    : `<p>您的日主為「<strong>${d.p.dG}${getElementText(s.dayEl)}</strong>」，生於<strong>${d.p.mZ}月</strong>（${ctx.climate}）。從傳統三得原則來看：月令<strong>${s.deLing ? "得令（氣候當旺）" : "不得令（月令非生扶五行）"}</strong>、地支藏干<strong>${s.deDi ? "得地（有根氣支撐）" : "根氣較弱"}</strong>、天干<strong>${s.deShi ? "得勢（有印星或比劫幫身）" : "外在幫扶較少"}</strong>（整體生扶能量約占 ${s.supportPct}%），綜合判定為「<strong>${s.strengthLabel}</strong>」。</p>
-       <p>${dict.dayMaster[d.p.dG]?.personality || ""} ${dict.dayMaster[d.p.dG]?.style || ""}${s.hasSealHe ? ` 特別值得一提的是，地支合局轉化出「${getElementText(s.sealEl)}」印星來生扶日主，代表關鍵時刻常能化壓力為底氣。` : ""}</p>`;
+  // 列出各五行明字與藏干所在柱
+  const allChars = [d.p.yG, d.p.yZ, d.p.mG, d.p.mZ, d.p.dG, d.p.dZ, d.p.hG, d.p.hZ];
+  const charsByEl = { wood: [], fire: [], earth: [], metal: [], water: [] };
+  allChars.forEach(c => { if (FiveElements[c]) charsByEl[FiveElements[c]].push(c); });
 
-  // 2. 十神結構與六親關係
-  const comboNote = s.comboTags.length > 0
-    ? (isClassic
-        ? `原局天干十神呈現「<strong>${s.comboTags.join("、")}</strong>」之結構，乃論命成敗之核心樞紐。`
-        : `原局天干構成「<strong>${s.comboTags.join("、")}</strong>」的重點組合，這是解讀您行事風格與人生考驗的核心關鍵。`)
-    : (isClassic
-        ? `原局天干分見年干「${yTG}」、月干「${mTG}」、時干「${hTG}」，各司其職，氣機分明。`
-        : `原局天干分別為年干「${yTG}」、月干「${mTG}」、時干「${hTG}」，結構清楚、各有側重。`);
+  const hiddenByEl = { wood: [], fire: [], earth: [], metal: [], water: [] };
+  [
+    { lbl: "年支", z: d.p.yZ }, { lbl: "月支", z: d.p.mZ },
+    { lbl: "日支", z: d.p.dZ }, { lbl: "時支", z: d.p.hZ }
+  ].forEach(item => {
+    (hiddenStems[item.z] || []).forEach(st => {
+      const el = FiveElements[st];
+      if (el && !hiddenByEl[el].includes(item.z)) hiddenByEl[el].push(item.z);
+    });
+  });
 
-  const spouseNote = bi.chongs.some(c => c.includes("日支"))
-    ? (isClassic
-        ? `日支配偶宮坐「${d.p.dZ}」（主氣${dayZTG}）且見地支相沖，主內心重視家室責任，然相處之間宜多留轉圜與溫潤溝通。`
-        : `日支配偶宮為「${d.p.dZ}」（主氣${dayZTG}），且原局涉及日支相沖，代表對家庭責任感強，但在伴侶與家族事務溝通上建議多留彈性、避免過度固執。`)
-    : (isClassic
-        ? `日支配偶宮坐「${d.p.dZ}」（主氣${dayZTG}），內蘊「${dict.branch[d.p.dZ] || "穩固氣機"}」，主家道平穩、重視長久經營。`
-        : `日支配偶宮為「${d.p.dZ}」（主氣${dayZTG}），帶有「${dict.branch[d.p.dZ] || "穩定特質"}」，在感情與家庭關係上重視務實與長遠陪伴。`);
+  // 找出通根與生扶之柱
+  const rootPillars = [
+    { lbl: "年支", z: d.p.yZ }, { lbl: "月支", z: d.p.mZ },
+    { lbl: "日支", z: d.p.dZ }, { lbl: "時支", z: d.p.hZ }
+  ].filter(item => (hiddenStems[item.z] || []).some(st => FiveElements[st] === s.dayEl || FiveElements[st] === s.sealEl))
+   .map(item => `${item.lbl}「${item.z}」`);
 
-  const sec2Html = `<p>四柱透干十神：年柱<strong>${yTG}</strong>（祖上／早年）、月柱<strong>${mTG}</strong>（父母／青年與職場環境）、時柱<strong>${hTG}</strong>（晚年／專業成果與子女）。${comboNote}</p>
-    <p>參照《淵海子平》宮位與六親論法：${spouseNote}</p>`;
+  const supportStems = [
+    { lbl: "年干", g: d.p.yG, tg: yTG },
+    { lbl: "月干", g: d.p.mG, tg: mTG },
+    { lbl: "時干", g: d.p.hG, tg: hTG }
+  ].filter(item => FiveElements[item.g] === s.dayEl || FiveElements[item.g] === s.sealEl)
+   .map(item => `${item.lbl}「${item.g}」（${item.tg}）`);
 
-  // 3. 神煞全覽與吉凶解讀
+  const allHeList = [...bi.he6, ...bi.he3];
+  const sealText = getElementText(s.sealEl);
+  const dayText = getElementText(s.dayEl);
+  const officerText = getElementText(s.officerEl);
+  const wealthText = getElementText(s.wealthEl);
+  const outputText = getElementText(s.outputEl);
+
+  // ==================== 一、日主旺衰與性格特質 ====================
+  const stemImg = window.BAZI_STEM_IMAGERY[d.p.dG] || "";
+  const seasonLabel = window.BAZI_MONTH_SEASON[d.p.mZ] || `${d.p.mZ}月`;
+  const structureLabel = s.isWeak && s.comboTags.some(t => t.includes("官殺配印"))
+    ? `${s.strengthLabel}、賴印化殺`
+    : (s.isStrong && s.comboTags.some(t => t.includes("食傷生財"))
+        ? `${s.strengthLabel}、食傷吐秀生財`
+        : s.strengthLabel);
+
+  const sec1Html = `<ul class="detailed-list">
+    <li><strong>得令與否</strong>：日主為<strong>${d.p.dG}${dayText}</strong>（${stemImg}），生於<strong>${d.p.mZ}月</strong>（${seasonLabel}，月令本氣為${monthMainStem}${getElementText(FiveElements[monthMainStem])}「${monthMainTG}」當令），屬於<strong>${s.deLing ? "得令（氣候生扶當旺）" : "不得令（月令非生扶日主之五行）"}</strong>。</li>
+    <li><strong>得地與得勢</strong>：四支藏干之中，${rootPillars.length > 0 ? `${rootPillars.join("、")}皆暗藏生扶或通根之氣` : "地支通根較淺"}；天干則${supportStems.length > 0 ? `見${supportStems.join("、")}透出幫身` : "無明透比劫或印星外助"}。${allHeList.length > 0 ? `此外，地支構成<strong>${allHeList.join("、")}</strong>，進一步牽動命局氣勢流通。` : ""}</li>
+    <li><strong>強弱判定</strong>：原局明字以「<strong>${ctx.maxElText}</strong>」最旺（占 ${ctx.counts[ctx.maxEl]} 字：${charsByEl[ctx.maxEl].join("、")}），整體生扶比例約 ${s.supportPct}%，綜合評斷為「<strong>${structureLabel}</strong>」之正格結構${s.isWeak && rootPillars.length > 0 ? "（因地支仍有通根與印星護持，不作從弱論）" : ""}。</li>
+    <li><strong>性格傾向</strong>：${dict.dayMaster[d.p.dG]?.personality || ""} ${dict.dayMaster[d.p.dG]?.style || ""} 結合「${ctx.currentPattern}」月令氣質，${s.comboTags.includes("官殺混雜") ? "內在自我要求高、責任感重，處事謹慎而有原則，不輕易向外界展露脆弱面。" : (isClassic ? "外顯沉穩有度，內藏獨到見解與堅持。" : "外表穩重有分寸，內心自有清楚的原則與步調。")}</li>
+  </ul>`;
+
+  // ==================== 二、十神結構與六親關係 ====================
+  const missingRoleNotes = [];
+  if (ctx.counts[s.wealthEl] === 0) {
+    const loc = hiddenByEl[s.wealthEl].length ? `僅暗藏於「${hiddenByEl[s.wealthEl].join("、")}」支中` : "原局不顯";
+    missingRoleNotes.push(`<strong>財星（${wealthText}）暗藏</strong>：原局明字不見財星（${loc}）。依《淵海子平》六親論法，${d.gender === "male" ? "男命以正財為妻、偏財為父" : "財星主現實資源與理財觀念"}，財星不透主感情與財務作風低調務實，重視長久經營而非浮誇排場。`);
+  }
+  if (ctx.counts[s.outputEl] === 0) {
+    const loc = hiddenByEl[s.outputEl].length ? `僅暗藏於「${hiddenByEl[s.outputEl].join("、")}」支中` : "原局不顯";
+    missingRoleNotes.push(`<strong>食傷（${outputText}）內斂</strong>：原局明字未透食傷（${loc}），代表思考沉潛、不喜張揚，才華與觀點往往透過深度作品或長期專業累積展現。`);
+  }
+  if (ctx.counts[s.officerEl] === 0) {
+    missingRoleNotes.push(`<strong>官殺（${officerText}）不透</strong>：性格愛好自由與自主空間，不喜僵化束縛，適合憑藉個人專業或彈性體制發揮。`);
+  }
+
+  const spouseDetail = bi.chongs.some(c => c.includes("日支"))
+    ? `日支配偶宮坐「<strong>${d.p.dZ}</strong>」（主氣${dayZTG}），且與原局構成<strong>${bi.chongs.filter(c => c.includes("日支")).join("、")}</strong>，代表內心對家庭與伴侶責任感極重，但在親密關係與家族事務之間，需多留意溝通彈性與避免過度固執。`
+    : `日支配偶宮坐「<strong>${d.p.dZ}</strong>」（主氣${dayZTG}），內蘊「${dict.branch[d.p.dZ] || "穩固特質"}」，感情與家庭互動講求穩定踏實與彼此尊重。`;
+
+  const sec2Html = `<ul class="detailed-list">
+    <li><strong>四柱透干主軸</strong>：年柱<strong>${d.p.yG}${d.p.yZ}（${yTG}）</strong>主祖上與早年根基、月柱<strong>${d.p.mG}${d.p.mZ}（${mTG}）</strong>主青年與職場環境、時柱<strong>${d.p.hG}${d.p.hZ}（${hTG}）</strong>主中晚年成果與專業傳承。${s.comboTags.length > 0 ? `原局構成「<strong>${s.comboTags.join("、")}</strong>」的關鍵結構，${s.comboTags.some(t => t.includes("官殺配印")) ? "以印星化官殺之壓為權威與學識，是全局最得力的轉化樞紐。" : "乃解讀事業與心性起伏的核心關鍵。"}` : ""}</li>
+    ${missingRoleNotes.map(n => `<li>${n}</li>`).join("")}
+    <li><strong>配偶宮與六親（參《淵海子平》）</strong>：${spouseDetail}</li>
+  </ul>`;
+
+  // ==================== 三、神煞全覽與吉凶解讀 ====================
   const ssItems = d.detailedShenSha || [];
+  const goodSet = new Set(ssItems.filter(x => x.nature === "吉").map(x => x.positions.join(",")));
+  const palaceMeaning = (posStr) => {
+    if (posStr.includes("時")) return "落在時柱（中晚年與事業成果宮）";
+    if (posStr.includes("日")) return "落在日柱（自身與配偶宮）";
+    if (posStr.includes("月")) return "落在月柱（青年與人際職場宮）";
+    return "落在年柱（早年與祖上根基宮）";
+  };
+
   let sec3Html = "";
   if (ssItems.length === 0) {
-    sec3Html = `<p>${isClassic ? "本造四柱清簡，未見顯著神煞干擾，全憑五行生剋與格局清純立命。" : "本命盤四柱結構單純，沒有顯著神煞干擾，運勢起伏主要看五行平衡與大運流年節奏。"}</p>`;
+    sec3Html = `<p>${isClassic ? "本造四柱清簡，未見顯著神煞干擾，全憑五行生剋與格局清純立命。" : "本命盤四柱結構單純，無顯著神煞干擾，運勢起伏主要依五行平衡與大運流年節奏判斷。"}</p>`;
   } else {
     const listHtml = ssItems.map(item => {
       const descObj = window.BAZI_SHENSHA_DICT[item.name];
-      const desc = descObj ? (isClassic ? descObj.classical : descObj.plain) : "";
+      const baseDesc = descObj ? (isClassic ? descObj.classical : descObj.plain) : "";
       const badgeClass = item.nature === "吉" ? "ss-badge-good" : (item.nature === "凶" ? "ss-badge-warn" : "ss-badge-neutral");
-      return `<li><span class="${badgeClass}">${item.nature}</span> <strong>${item.name}</strong>（見於 ${item.positions.join("、")}）：${desc}</li>`;
+      const doubleNote = item.positions.length >= 2 ? "（<strong>雙見強化</strong>）" : "";
+      const posJoined = item.positions.join("、");
+      let extraNote = "";
+      if (item.nature === "凶") {
+        const hitZ = (item.positions[0] || "").match(/\((.)\)/)?.[1];
+        const isFavZ = hitZ && s.favEls.includes(FiveElements[hitZ]);
+        const sameWithGood = goodSet.has(item.positions.join(","));
+        if (isFavZ || sameWithGood) {
+          extraNote = "但該柱落於命局喜用或與吉星同宮，依《協紀辨方書》「凶神有制則禍輕」，多表現為高壓歷練下的突破與專業權威，而非無端災禍。";
+        } else {
+          extraNote = `${palaceMeaning(posJoined)}，平時多留意相應領域的節奏與溝通邊界即可從容化解。`;
+        }
+      } else {
+        extraNote = `${palaceMeaning(posJoined)}。`;
+      }
+      return `<li><span class="${badgeClass}">${item.nature}</span> <strong>${item.name}</strong>（見於 ${posJoined}）${doubleNote}：${baseDesc}${extraNote}</li>`;
     }).join("");
-    sec3Html = `<p class="mb-2">${isClassic ? "依《協紀辨方書》之例，神煞為輔助旁證，吉神逢扶則增輝，凶煞有制則禍輕。本造實際命中之神煞如下：" : "參照《協紀辨方書》原則，神煞屬於輔助參考，不可單獨論吉凶（凶煞若落於喜用神或與吉星同宮，往往轉化為壓力下的成長動力）。本命盤命中清單如下："}</p><ul class="detailed-list">${listHtml}</ul>`;
+    sec3Html = `<p class="mb-2">${isClassic ? "依《協紀辨方書》之例，神煞為輔助旁證，須配合日主喜忌與宮位綜合參斷：" : "依《協紀辨方書》原則，神煞須搭配宮位與命局喜忌綜合解讀，不可單獨論吉凶。本造命中清單如下："}</p><ul class="detailed-list">${listHtml}</ul>`;
   }
 
-  // 4. 五行平衡與喜用神
-  const countsText = `木 ${ctx.counts.wood}、火 ${ctx.counts.fire}、土 ${ctx.counts.earth}、金 ${ctx.counts.metal}、水 ${ctx.counts.water}`;
-  const zeroEls = Object.keys(ctx.counts).filter(k => ctx.counts[k] === 0).map(k => getElementText(k));
-  const zeroNote = zeroEls.length > 0
-    ? (isClassic ? `，明字缺「${zeroEls.join("、")}」（須察地支藏干與歲運補齊）` : `，原局明字未見「${zeroEls.join("、")}」（可由地支藏干與大運流年補足）`)
-    : "，五行俱全";
+  // ==================== 四、五行平衡與喜用神 ====================
+  const elSummaryParts = ["wood", "fire", "earth", "metal", "water"].map(k => {
+    const cnt = ctx.counts[k];
+    const name = getElementText(k);
+    if (cnt === 0) {
+      const h = hiddenByEl[k];
+      return `${name} 0（${h.length ? `暗藏於${h.join("、")}` : "明暗皆缺"}）`;
+    }
+    const lvl = cnt >= 4 ? "極旺" : (cnt >= 2 ? "有力" : "偏弱");
+    return `${name} ${cnt}（${lvl}）`;
+  });
 
-  const sec4Html = `<p>四柱明字五行量化：<strong>${countsText}</strong>${zeroNote}。能量最旺為「<strong>${ctx.maxElText}</strong>」，最弱為「<strong>${ctx.minElText}</strong>」。</p>
-    <p>依《窮通寶典》調候原則：${dict.climateAdvice[d.p.mZ] || ""} 結合《神峰通考》病藥說與扶抑平衡，本局<strong>喜用五行偏向「${favText}」</strong>，<strong>忌神留意「${avoidText}」</strong>。</p>`;
+  const diseaseText = s.isWeak
+    ? `本局之「病」在於<strong>${ctx.maxElText}（${getTenGod(d.p.dG, charsByEl[ctx.maxEl]?.[0] || "") || "過旺五行"}）過重壓身</strong>，最妙之「藥」在於以<strong>${sealText}（印星）化重勢生身</strong>，並以<strong>${dayText}（比劫）助身任權</strong>。`
+    : (s.isStrong
+        ? `本局之「病」在於<strong>日主氣勢偏旺、比印過厚</strong>，最妙之「藥」在於以<strong>${outputText}（食傷）洩秀生財</strong>或以<strong>${officerText}（官殺）修剪成器</strong>，令氣脈流通。`
+        : `本局五行相對均衡，首重<strong>季節調候與氣勢順生</strong>，忌某一單一五行於歲運中突然過旺打破平衡。`);
 
-  // 5. 格局判定與地支動態
+  const sec4Html = `<ul class="detailed-list">
+    <li><strong>五行分布（明字＋暗藏）</strong>：<strong>${elSummaryParts.join("、")}</strong>。</li>
+    <li><strong>病藥與調候（參《窮通寶典》、《神峰通考》、《滴天髓》）</strong>：${dict.climateAdvice[d.p.mZ] || ""} ${diseaseText}</li>
+    <li><strong>喜用神</strong>：第一喜用為「<strong>${favText}</strong>」${s.isWeak ? `；次喜「${outputText}」適度疏通，但須見${dayText}通關方不與強${sealText}相戰。` : "，逢此五行歲運最利開展事業與整合資源。"}</li>
+    <li><strong>忌神留意</strong>：「<strong>${avoidText}</strong>」過度疊加之歲運，容易帶來壓力升高、人際磨合或財務耗損，宜採取穩健守成策略。</li>
+  </ul>`;
+
+  // ==================== 五、格局判定與氣勢流通 ====================
   const interactionsAll = [...bi.he3, ...bi.he6, ...bi.chongs, ...bi.xings, ...bi.hais];
   const interText = interactionsAll.length > 0
     ? interactionsAll.join("；")
-    : (isClassic ? "四支平穩無劇烈刑沖，氣脈安和" : "四支之間沒有劇烈刑沖，整體氣場較為平穩");
+    : (isClassic ? "四支平穩無劇烈刑沖，氣脈安和" : "四支之間無劇烈刑沖，整體氣場較為平穩");
 
-  const sec5Html = `<p>依《子平真詮》月令取格法：本造提綱落於「<strong>${ctx.currentPattern}格</strong>」，${dict.pattern[ctx.currentPattern]?.effect || ""} ${dict.pattern[ctx.currentPattern]?.advice || ""}</p>
-    <p><strong>地支刑沖會合動態</strong>：${interText}。${bi.he3.length + bi.he6.length > 0 && bi.chongs.length > 0 ? (isClassic ? "合沖並見，代表人生既有變動淬鍊，亦不乏貴人資源整合之轉機。" : "原局同時有合有沖，代表人生雖有階段性變動與考驗，但也具備整合資源、逢凶化吉的彈性。") : ""}</p>`;
+  const xiangShenDesc = s.isWeak && supportStems.length > 0
+    ? `以月令「${ctx.currentPattern}」立格，而以<strong>${supportStems.join("、")}（印／比）為相神</strong>護持日主；${ctx.counts[s.wealthEl] === 0 ? "原局明字不見財星破印，相神清純有力，" : ""}屬於「<strong>先壓後揚、厚積薄發</strong>」的格局結構。`
+    : (s.isStrong
+        ? `以月令「${ctx.currentPattern}」立格，身強能任財官與食傷吐秀，屬於「<strong>格局開展、主動開創</strong>」之結構。`
+        : `以月令「${ctx.currentPattern}」為核心，用神與相神彼此呼應，重在順應大運節奏穩步放大優勢。`);
 
-  // 6. 大運走勢分段解析
+  const sec5Html = `<ul class="detailed-list">
+    <li><strong>月令取格（參《子平真詮》）</strong>：月令「${d.p.mZ}」藏氣立「<strong>${ctx.currentPattern}格</strong>」，${dict.pattern[ctx.currentPattern]?.effect || ""} ${s.comboTags.length > 0 ? `搭配天干「<strong>${s.comboTags.join("、")}</strong>」，格局層次與轉化契機由此而定。` : ""}</li>
+    <li><strong>用神與相神</strong>：${xiangShenDesc}</li>
+    <li><strong>地支刑沖會合動態（參《滴天髓》）</strong>：${interText}。${bi.he3.length + bi.he6.length > 0 && bi.chongs.length > 0 ? "合沖並見，象徵人生既有環境變動與淬鍊，也具備將壓力轉化為資源整合的強大修復力。" : ""}</li>
+  </ul>`;
+
+  // ==================== 六、大運趨勢分段解析 ====================
   const dirText = (["甲", "丙", "戊", "庚", "壬"].includes(d.p.yG) ? (d.gender === "male" ? "順排" : "逆排") : (d.gender === "male" ? "逆排" : "順排"));
   const startY = d.yun.getStartYear();
   const startM = d.yun.getStartMonth();
   const currDy = d.currentDaYunObj;
-  const dySummaryList = d.sequence.slice(0, 7).map((item) => {
+
+  // 評估早年 vs 中晚年大運走勢
+  const earlyFavCount = d.sequence.slice(0, 2).filter(item => s.favEls.includes(FiveElements[item.gz[0]]) || s.favEls.includes(FiveElements[item.gz[1]])).length;
+  const midLateFavCount = d.sequence.slice(3, 7).filter(item => s.favEls.includes(FiveElements[item.gz[0]]) || s.favEls.includes(FiveElements[item.gz[1]])).length;
+  const overallTrend = midLateFavCount > earlyFavCount
+    ? "整體呈現「<strong>早年磨練、中年後一路入佳境</strong>」的先苦後甘走勢"
+    : (earlyFavCount > midLateFavCount
+        ? "整體呈現「<strong>早年發跡較早、中晚年宜重守成與風險控管</strong>」的走勢"
+        : "整體運程「<strong>起伏有節、穩中求進</strong>」，各階段各有發揮舞台");
+
+  const dySummaryList = d.sequence.slice(0, 8).map((item, idx) => {
     const gEl = FiveElements[item.gz[0]];
     const zEl = FiveElements[item.gz[1]];
+    const gTG = getTenGod(d.p.dG, item.gz[0]);
+    const zMain = (hiddenStems[item.gz[1]] || [])[0] || "";
+    const zTG = getTenGod(d.p.dG, zMain);
+    const inter = analyzeGzVsChart(item.gz[0], item.gz[1], d.p);
     const isFav = s.favEls.includes(gEl) || s.favEls.includes(zEl);
     const isCurrent = d.currentYear >= item.year && d.currentYear < item.year + 10;
-    const tag = isCurrent ? "【當前大運】" : "";
-    const tone = isFav
-      ? (isClassic ? "喜用得地，順勢進取" : "得喜用神助力，適合積極布局")
-      : (isClassic ? "磨練守成，穩中求進" : "考驗與累積並存，宜穩健扎根");
-    return `<li><strong>${item.age}–${item.age + 9}歲（${item.year}–${item.year + 9}）${item.gz}運</strong> ${tag}：干支屬${getElementText(gEl)}${getElementText(zEl)}，${tone}。</li>`;
+
+    const stageLabel = idx < 2 ? "早年" : (idx === 2 ? "青年" : (isCurrent ? "當前大運" : (idx < 5 ? "中年" : "中晚年")));
+    const notes = [];
+    if (inter.isLu) notes.push("<strong>日主祿神到位助身</strong>");
+    if (inter.ganHe.length) notes.push(inter.ganHe[0]);
+    if (inter.xings.length) notes.push(`須留意${inter.xings[0]}`);
+    if (inter.chongs.length) notes.push(`引動${inter.chongs[0]}`);
+
+    let detail = "";
+    if (isCurrent) {
+      detail = isFav
+        ? `干支為${getElementText(gEl)}${getElementText(zEl)}（${gTG}／${zTG}），<strong>喜用旺氣強力扶助日主</strong>${notes.length ? `，且${notes.join("、")}` : ""}。這十年氣場穩健、自主性大增，非常適合深化個人專業品牌、掌握事業主導權並累積實質成果。`
+        : `干支為${getElementText(gEl)}${getElementText(zEl)}（${gTG}／${zTG}）${notes.length ? `，且${notes.join("、")}` : ""}。這十年考驗與轉型並存，宜聚焦核心優勢、步步為營，以專業深度換取長線回報。`;
+    } else {
+      detail = isFav
+        ? `（${gTG}／${zTG}）喜用得地${notes.length ? `，${notes.join("、")}` : ""}，運勢順暢，利於拓展事業、累積名望與資源。`
+        : `（${gTG}／${zTG}）${notes.length ? `${notes.join("、")}，` : ""}環境歷練或調整較多，宜守成打底、重視健康與財務風險控管。`;
+    }
+
+    return `<li${isCurrent ? ' class="bg-red-50/70 p-2 rounded border border-red-200"' : ""}><strong>【${stageLabel}】${item.age}–${item.age + 9}歲（${item.year}–${item.year + 9}）${item.gz}運</strong>：${detail}</li>`;
   }).join("");
 
-  const sec6Html = `<p>本造大運採<strong>${dirText}</strong>，出生後 <strong>${startY} 年 ${startM} 個月</strong>交運。目前（${d.currentYear}年）正值<strong>「${d.currentDaYun}」大運</strong>${currDy ? `（${currDy.age}–${currDy.age + 9}歲，${currDy.year}–${currDy.year + 9}年）` : ""}，此十年主軸在於善用「${ctx.daYunElText || "順勢"}」之能量以穩固事業與人生方向。</p>
+  const sec6Html = `<p class="mb-2">本造大運採<strong>${dirText}</strong>，出生後 <strong>${startY} 年 ${startM} 個月</strong>交運；${overallTrend}。目前（${d.currentYear}年）正處於<strong>「${d.currentDaYun}」大運</strong>${currDy ? `（${currDy.age}–${currDy.age + 9}歲）` : ""}：</p>
     <ul class="detailed-list">${dySummaryList}</ul>`;
 
-  // 7. 近三年流年專論
+  // ==================== 七、近三年流年專論 ====================
   const flowListHtml = (d.recentFlowYears || []).map((fy, idx) => {
-    const label = idx === 0 ? "（今年）" : (idx === 1 ? "（明年）" : "（後年）");
-    const hitNote = fy.hits.length > 0 ? `，地支與原局「${fy.hits.join("、")}」` : "，地支平順無明顯沖剋";
+    const label = idx === 0 ? "（當前流年）" : (idx === 1 ? "（明年）" : "（後年）");
+    const inter = fy.inter || { ganHe: [], chongs: [], he6: [], hais: [], xings: [] };
+    const fyGEl = FiveElements[fy.g];
+    const fyZEl = FiveElements[fy.z];
+    const isFavYear = s.favEls.includes(fyGEl) || s.favEls.includes(fyZEl);
+
+    const interactParts = [];
+    if (inter.ganHe.length) interactParts.push(`天干${inter.ganHe.join("、")}`);
+    if (inter.chongs.length) interactParts.push(`地支${inter.chongs.join("、")}`);
+    if (inter.he6.length) interactParts.push(`地支${inter.he6.join("、")}`);
+    if (inter.hais.length) interactParts.push(`地支${inter.hais.join("、")}`);
+    if (inter.xings.length) interactParts.push(inter.xings.join("、"));
+
+    const interactStr = interactParts.length > 0
+      ? `與原局產生<strong>${interactParts.join("、")}</strong>`
+      : "與原局地支平順無明顯刑沖";
+
+    const dyRelation = d.currentDaYun !== "--" && s.favEls.includes(FiveElements[d.currentDaYun[1]]) && !isFavYear
+      ? `幸賴當前「${d.currentDaYun}」大運護持，不致失衡，然仍須注意「抓大放小」、避免分心過勞。`
+      : (isFavYear ? "流年得喜用神相助，貴人運與資源整合力明顯提升，適合推進關鍵計畫。" : "屬於結構調整與審慎守成之年，重大投資與合作宜多方評估、預留緩衝。");
+
     const flowDesc = dict.flow[fy.ganTenGod] || "適合審慎規劃、穩步推進。";
-    return `<li><strong>${fy.year}年 ${fy.gz}（實歲 ${fy.age} 歲）${label}</strong>：天干見「${fy.ganTenGod}」、地支主氣「${fy.zhiTenGod}」${hitNote}。${flowDesc}</li>`;
+    return `<li><strong>${fy.year}年 ${fy.gz}（實歲 ${fy.age} 歲）${label}</strong>：天干見「<strong>${fy.ganTenGod}</strong>」、地支主氣「<strong>${fy.zhiTenGod}</strong>」，${interactStr}。${flowDesc}${dyRelation}</li>`;
   }).join("");
 
-  const sec7Html = `<p class="mb-2">${isClassic ? "大運定十年之勢，流年引歲次之機。謹列近三年歲運互動如下：" : "大運決定十年的大環境，流年則是每年的實際引動點。近三年運勢重點如下："}</p>
+  const sec7Html = `<p class="mb-2">${isClassic ? "大運定十年之大勢，流年引歲次之玄機。謹結合原局與當前大運，推演近三年歲運互動如下：" : "大運決定十年的環境底色，流年則是每年的實際引動點。結合原局與當前大運，近三年運勢重點如下："}</p>
     <ul class="detailed-list">${flowListHtml}</ul>`;
 
-  // 8. 綜合開運建議
+  // ==================== 八、歷史事件校準 ====================
+  const milestones = ctx.historicalMilestones || [];
+  let sec8Html = "";
+  if (milestones.length === 0) {
+    sec8Html = `<p>命主目前尚在早年累積階段，未來步入青年與中年大運交接時，可再依流年刑沖合會進行階段校準。</p>`;
+  } else {
+    sec8Html = `<p class="mb-2">為協助驗證命盤與實際人生軌跡之貼合度，以下依據大運換運點與原局刑沖合會，列出數個<strong>已發生時間段</strong>的推演供您對照回顧：</p>
+      <ul class="detailed-list">${milestones.map((m, i) => `<li><strong>${i + 1}. ${m.period}</strong>：${m.desc}</li>`).join("")}</ul>`;
+  }
+
+  // ==================== 九、綜合建議與開運參考 ====================
   const primaryFav = window.BAZI_ELEMENT_META[s.favEls[0]] || window.BAZI_ELEMENT_META.metal;
   const secondFav = s.favEls[1] ? window.BAZI_ELEMENT_META[s.favEls[1]] : null;
   const favColors = secondFav ? `${primaryFav.colors}、${secondFav.colors}` : primaryFav.colors;
   const favDirs = secondFav ? `${primaryFav.dir}、${secondFav.dir}` : primaryFav.dir;
-  const healthMeta = window.BAZI_ELEMENT_META[ctx.minEl] || window.BAZI_ELEMENT_META.earth;
+  const healthMinMeta = window.BAZI_ELEMENT_META[ctx.minEl] || window.BAZI_ELEMENT_META.earth;
+  const healthMaxMeta = window.BAZI_ELEMENT_META[ctx.maxEl] || window.BAZI_ELEMENT_META.earth;
+  const goodStars = ssItems.filter(x => x.nature === "吉").map(x => x.name);
 
-  const sec8Html = `<ul class="detailed-list">
-      <li><strong>事業方向</strong>：配合「${ctx.currentPattern}」特質，${dict.pattern[ctx.currentPattern]?.advice || "宜深耕核心專業、穩步建立口碑。"}</li>
-      <li><strong>健康養護</strong>：原局最弱五行為「${ctx.minElText}」（對應${healthMeta.organ}）。${dict.health[ctx.minEl] || ""}</li>
-      <li><strong>開運參考</strong>：日常環境與穿搭可多運用喜用五行「${favText}」對應色系（<strong>${favColors}</strong>），工作或書房座位可優先考慮<strong>${favDirs}</strong>方位。</li>
+  const sec9Html = `<ul class="detailed-list">
+      <li><strong>事業方向</strong>：本局「${ctx.currentPattern}格」${s.comboTags.length ? `（${s.comboTags.join("、")}）` : ""}${goodStars.length ? `搭配「${goodStars.slice(0, 3).join("、")}」吉星` : ""}，${dict.pattern[ctx.currentPattern]?.advice || "宜深耕核心專業、建立不可替代之口碑。"} 當前「${d.currentDaYun}」大運期間，最適合聚焦主軸、累積長期權威與穩定客群。</li>
+      <li><strong>財運管理</strong>：${ctx.counts[s.wealthEl] === 0 ? "原局財星暗藏，屬於「以專業名聲帶動財富」的結構，適合穩健累積與長期價值變現，不宜高槓桿或短線投機。" : "原局財星有氣，宜結合本業專業與穩健資產配置，於喜用流年把握擴張契機、於刑沖之年守穩現金流。"}</li>
+      <li><strong>感情與人際</strong>：${ssItems.some(x => x.name === "華蓋" || x.name === "寡宿" || x.name === "孤辰") ? "命帶清高內斂之星，重視精神契合與個人空間；與伴侶及親友互動時，適度表達內心感受、放慢自我要求的節奏，能大幅減少無形張力。" : "重視誠信與長久互動，在忙碌之餘預留品質陪伴時間，有助人際與家庭關係更加圓融。"}</li>
+      <li><strong>健康注意</strong>：原局「${ctx.maxElText}」偏旺而「${ctx.minElText}」偏弱，平時宜特別留意<strong>${healthMaxMeta.organ}</strong>與<strong>${healthMinMeta.organ}</strong>之雙向平衡。${dict.health[ctx.minEl] || ""}</li>
+      <li><strong>開運參考（可選）</strong>：喜用五行為「<strong>${favText}</strong>」，日常穿搭與環境佈置可多運用<strong>${favColors}</strong>；工作、閱讀或決策空間可優先考慮偏向<strong>${favDirs}</strong>方位，有助穩定心神與思考清晰。</li>
     </ul>
-    <p class="text-xs text-gray-500 mt-3 pt-2 border-t border-gray-200">※ 命理分析結合《窮通寶典》、《滴天髓》、《子平真詮》、《淵海子平》、《協紀辨方書》等傳統典籍架構，僅供文化研究與自我覺察參考；健康相關事項仍請以專業醫療診斷為準。</p>`;
+    <p class="text-xs text-gray-500 mt-3 pt-2 border-t border-gray-200">※ 溫馨提醒：本詳批融合《窮通寶典》、《滴天髓》、《子平真詮》、《淵海子平》、《三命通會》、《神峰通考》、《協紀辨方書》等傳統典籍架構，僅供文化研究與自我覺察參考；若涉及身體健康狀況，仍請以專業醫療診斷為準。</p>`;
 
   const sections = [
     { heading: "一、日主旺衰與性格特質", html: sec1Html },
     { heading: "二、十神結構與六親關係", html: sec2Html },
-    { heading: "三、神煞全覽與吉凶解讀", html: sec3Html },
+    { heading: "三、神煞全覽與吉凶解讀（參《協紀辨方書》）", html: sec3Html },
     { heading: "四、五行平衡與喜用神", html: sec4Html },
-    { heading: "五、格局判定與地支動態", html: sec5Html },
-    { heading: "六、大運走勢分段解析", html: sec6Html },
+    { heading: "五、格局判定與氣勢流通（參《子平真詮》）", html: sec5Html },
+    { heading: "六、大運趨勢分段解析", html: sec6Html },
     { heading: "七、近三年流年專論", html: sec7Html },
-    { heading: "八、綜合建議與開運參考", html: sec8Html }
+    { heading: "八、歷史事件校準（過去關鍵節點回顧）", html: sec8Html },
+    { heading: "九、綜合建議與開運參考", html: sec9Html }
   ];
 
   const stripHtml = (h) => h
     .replace(/<\/li>/g, "\n")
-    .replace(/<li>/g, "• ")
+    .replace(/<li[^>]*>/g, "• ")
     .replace(/<\/p>/g, "\n")
     .replace(/<[^>]+>/g, "")
     .replace(/\n{3,}/g, "\n\n")
