@@ -3,7 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2026年丙午年天赦日全紀錄</title>
+    <title>2026年丙午年天赦日全紀錄｜富日閣</title>
+    <meta name="description" content="2026 丙午年天赦日完整國農曆對照、開天門大吉日與轉運祈福秘訣。">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="2026年丙午年天赦日全紀錄｜富日閣">
+    <meta property="og:description" content="上天開恩赦罪・百事大吉。2026 丙午年六大天赦日國農曆一覽與轉運提醒。">
+    <meta property="og:image" content="icon.png">
+    <link rel="icon" href="icon.png" type="image/png">
     <style>
         :root {
             --temple-red: #8B0000;
@@ -217,6 +223,10 @@
 <body>
 
 <div class="poster">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; font-size: 0.85em;">
+        <a href="index.html" style="color: #8B0000; text-decoration: none; font-weight: bold;">← 返回富日閣官網</a>
+        <a href="Bazi.html" style="color: #8B0000; text-decoration: none; font-weight: bold;">子平八字排盤 →</a>
+    </div>
     <!-- 裝飾性 SVG 雲紋 -->
     <svg class="cloud cloud-tl" viewBox="0 0 100 100"><path d="M10 50 Q30 20 50 50 T90 50" stroke="#D4AF37" fill="transparent" stroke-width="2"/></svg>
     <svg class="cloud cloud-tr" viewBox="0 0 100 100"><path d="M10 50 Q30 20 50 50 T90 50" stroke="#D4AF37" fill="transparent" stroke-width="2"/></svg>
@@ -232,7 +242,7 @@
 
     <div class="grid">
         <!-- 3月5日 -->
-        <div class="card passed">
+        <div class="card" data-date="2026-03-05">
             <span class="season-tag">春季</span>
             <div class="date-row">
                 <span class="solar-date">3月5日</span>
@@ -244,7 +254,7 @@
         </div>
 
         <!-- 5月19日 -->
-        <div class="card">
+        <div class="card" data-date="2026-05-19">
             <span class="season-tag">夏季</span>
             <div class="date-row">
                 <span class="solar-date">5月19日</span>
@@ -256,7 +266,7 @@
         </div>
 
         <!-- 7月19日 -->
-        <div class="card super-lucky">
+        <div class="card super-lucky" data-date="2026-07-19">
             <span class="season-tag">夏季・最強</span>
             <div class="date-row">
                 <span class="solar-date">7月19日</span>
@@ -268,7 +278,7 @@
         </div>
 
         <!-- 8月18日 -->
-        <div class="card">
+        <div class="card" data-date="2026-08-18">
             <span class="season-tag">秋季</span>
             <div class="date-row">
                 <span class="solar-date">8月18日</span>
@@ -280,7 +290,7 @@
         </div>
 
         <!-- 11月3日 -->
-        <div class="card">
+        <div class="card" data-date="2026-11-03">
             <span class="season-tag">冬季</span>
             <div class="date-row">
                 <span class="solar-date">11月3日</span>
@@ -291,11 +301,11 @@
             </div>
         </div>
 
-        <!-- 1月19日 -->
-        <div class="card">
+        <!-- 2027年1月19日 -->
+        <div class="card" data-date="2027-01-19">
             <span class="season-tag">冬季・結尾</span>
             <div class="date-row">
-                <span class="solar-date">1月19日</span>
+                <span class="solar-date">2027年1月19日</span>
                 <span class="lunar-date">十二月十二</span>
             </div>
             <div class="description">
@@ -316,6 +326,18 @@
         <p>心誠則靈 ‧ 好運長隨</p>
     </footer>
 </div>
+
+<script>
+    (function markPassedDates() {
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        document.querySelectorAll('.card[data-date]').forEach(card => {
+            if (card.dataset.date < todayStr) {
+                card.classList.add('passed');
+            }
+        });
+    })();
+</script>
 
 </body>
 </html>
