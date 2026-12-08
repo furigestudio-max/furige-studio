@@ -72,6 +72,69 @@
             text-align: justify;
         }
 
+        /* 典籍綜合詳批排版 */
+        .detailed-section {
+            background: #fdfbf7;
+            border: 1px solid #e7d8c9;
+            border-left: 4px solid var(--primary-red);
+            padding: 1.25rem 1.4rem;
+            border-radius: 4px;
+        }
+        .detailed-section h4 {
+            color: var(--primary-red);
+            font-weight: bold;
+            font-size: 1.08rem;
+            letter-spacing: 0.06em;
+            margin: 0 0 10px 0;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed rgba(139, 0, 0, 0.25);
+        }
+        .detailed-body p {
+            font-size: 0.95rem;
+            color: #2c2c2c;
+            line-height: 1.8;
+            margin: 0 0 8px 0;
+            text-align: justify;
+        }
+        .detailed-body p:last-child {
+            margin-bottom: 0;
+        }
+        .detailed-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .detailed-list li {
+            font-size: 0.93rem;
+            color: #2c2c2c;
+            line-height: 1.75;
+            padding-left: 1rem;
+            position: relative;
+        }
+        .detailed-list li::before {
+            content: "◆";
+            color: var(--primary-red);
+            font-size: 0.65rem;
+            position: absolute;
+            left: 0;
+            top: 0.35rem;
+        }
+        .ss-badge-good, .ss-badge-warn, .ss-badge-neutral {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: bold;
+            padding: 1px 6px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+        .ss-badge-good { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .ss-badge-warn { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .ss-badge-neutral { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+
         /* 語氣切換按鈕 */
         .style-toggle-btn {
             padding: 8px 16px;
@@ -79,6 +142,7 @@
             font-size: 0.9rem;
             font-weight: 600;
             color: #555;
+            white-space: nowrap;
             transition: all 0.2s ease;
             cursor: pointer;
         }
@@ -109,6 +173,9 @@
         }
         #pdfCaptureArea.pdf-export-mode #analysisContent {
             grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        }
+        #pdfCaptureArea.pdf-export-mode #detailedReportContent {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         }
 
         @media print {
@@ -266,7 +333,7 @@
 
                 <button type="button" onclick="downloadPDF()" class="bg-gray-800 hover:bg-black text-white px-6 py-3 md:px-8 md:py-4 rounded-lg shadow-xl transition-all flex items-center gap-3 font-bold text-base md:text-lg">
                     <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                    匯出專業版雙頁橫式 PDF
+                    匯出完整版多頁 PDF
                 </button>
             </div>
 
@@ -372,12 +439,29 @@
                 </div>
 
                 <!-- ==================== PDF Page 2: 專業分析模組 ==================== -->
-                <div id="pdfPage2" class="bg-white p-4 sm:p-6 md:p-8 shadow-sm border border-gray-100">
+                <div id="pdfPage2" class="bg-white p-4 sm:p-6 md:p-8 shadow-sm border border-gray-100 mb-8 md:mb-10">
                     <div class="text-center mb-6 md:mb-8 border-b-2 bc pb-4 md:pb-6 relative" id="reportHeader2">
                         <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-[var(--primary-red)] tracking-widest">命盤深度分析報告</h2>
                         <p class="text-xs sm:text-sm md:text-base text-gray-500 mt-2 md:mt-3 font-bold tracking-wider" id="page2Name"></p>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6" id="analysisContent"></div>
+                </div>
+
+                <!-- ==================== PDF Page 3: 典籍綜合詳批（完整文字報告） ==================== -->
+                <div id="pdfPage3" class="bg-white p-4 sm:p-6 md:p-8 shadow-sm border border-gray-100">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 md:mb-8 border-b-2 bc pb-4 md:pb-6" id="reportHeader3">
+                        <div class="text-center md:text-left flex-1">
+                            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-[var(--primary-red)] tracking-widest">典籍綜合詳批全文</h2>
+                            <p class="text-xs sm:text-sm md:text-base text-gray-500 mt-2 font-bold tracking-wider" id="page3Name"></p>
+                        </div>
+                        <div class="flex justify-center md:justify-end no-print">
+                            <button type="button" id="copyReportBtn" onclick="copyFullReport()" class="inline-flex items-center gap-2 bg-[var(--primary-red)] hover:bg-[#6b0000] text-white px-4 py-2.5 rounded-lg text-sm font-bold shadow transition-all">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                複製完整詳批文字
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 md:gap-6" id="detailedReportContent"></div>
                 </div>
             </div>
         </div>
