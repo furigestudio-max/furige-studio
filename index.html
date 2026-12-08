@@ -14,68 +14,149 @@
   <link rel="apple-touch-icon" href="icon.png">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
-    /* 引入專業建議字型 */
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500&family=Playfair+Display:wght@400;500&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;600&family=Playfair+Display:wght@400;500&display=swap');
 
+    /* Oura × Anthropic × 富日閣 設計變數系統 */
     :root {
-      --color-bg: #1a1f2e;
-      --color-surface: #0f1419;
-      --color-text: #e8dcc8;
-      --color-accent: #c9a961;
-      --color-muted: #6b7280;
+      --canvas: #FAF9F5;           /* Anthropic 暖象牙主畫布 */
+      --cream: #F7F1E8;            /* Oura 溫潤宣紙奶油底 */
+      --surface-white: #FFFFFF;    /* 純淨閱讀卡片 */
+      --surface-oat: #F5F4ED;      /* Anthropic 燕麥淺卡 */
+      --surface-pill: #E8E6DC;     /* Anthropic 燕麥膠囊 */
+      --surface-dark: #141413;     /* Anthropic 深墨黑框架帶 */
+
+      --ink: #141413;              /* 主墨黑 */
+      --ink-body: #30302E;         /* 正文深炭墨 */
+      --ink-muted: #5E5D59;        /* 次要暖灰 */
+      --ink-subtle: #87867F;       /* 輔助註記 */
+
+      --gold: #BC924C;             /* Oura 古銅雅金 */
+      --gold-deep: #8C6627;        /* 淺底高對比深金 */
+      --vermilion: #8B0000;        /* 富日閣 硃砂紅（與 Bazi.html 統一） */
+      --vermilion-hover: #6E0000;
+      --clay: #6B443D;             /* Oura 暖陶棕 */
+      --olive: #2F5238;            /* Oura 大地森綠 */
+      --olive-bg: #F1F5F0;
+      --amber-earth: #8F5B14;      /* Oura 大地琥珀 */
+      --amber-bg: #FBF5EA;
+
+      --hairline: #E1DCD3;         /* Oura 髮絲線框 */
+      --hairline-strong: #CCC6BA;
     }
 
     body {
-      /* 全文採用思源宋體，增加人文底蘊 */
       font-family: 'Noto Serif TC', serif;
-      background: linear-gradient(135deg, #1a1f2e 0%, #1a1f2e 100%);
-      color: var(--color-text);
-      /* 專業建議：1.8 行高 */
-      line-height: 1.8;
+      background-color: var(--canvas);
+      color: var(--ink-body);
+      line-height: 1.85;
+      -webkit-font-smoothing: antialiased;
     }
 
-    h1, h2, h3 {
+    .font-sans-ui {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .font-serif-editorial {
       font-family: 'Playfair Display', 'Noto Serif TC', serif;
-      font-weight: 400;
     }
 
+    /* Hero 溫潤漸層畫布 */
+    .hero-canvas {
+      background: linear-gradient(180deg, var(--cream) 0%, var(--canvas) 100%);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    /* Anthropic 燕麥膠囊分頁 */
     .tab-btn {
       font-family: 'Noto Sans TC', sans-serif;
-      color: var(--color-muted);
-      border-bottom: 2px solid transparent;
-      transition: all 0.3s ease;
+      color: var(--ink-muted);
+      background-color: transparent;
+      border-radius: 9999px;
+      transition: all 0.2s ease;
       white-space: nowrap;
     }
 
     .tab-btn:hover {
-      color: var(--color-accent);
+      color: var(--ink);
+      background-color: var(--surface-pill);
     }
 
     .tab-btn.active {
-      color: var(--color-accent);
-      border-bottom-color: var(--color-accent);
+      color: var(--canvas);
+      background-color: var(--ink);
+      font-weight: 500;
     }
 
-    .card {
-      background-color: rgba(15, 20, 25, 0.8);
-      border: 1px solid rgba(201, 169, 97, 0.2);
-      transition: all 0.3s ease;
-      backdrop-filter: blur(10px);
+    /* Oura × Anthropic 閱讀卡片 */
+    .editorial-card {
+      background-color: var(--surface-white);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .card:hover {
-      border-color: rgba(201, 169, 97, 0.4);
-      box-shadow: 0 4px 12px rgba(201, 169, 97, 0.1);
+    .editorial-card:hover {
+      border-color: var(--hairline-strong);
+      box-shadow: 0 6px 24px rgba(20, 20, 19, 0.04);
+    }
+
+    .oat-card {
+      background-color: var(--surface-oat);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+    }
+
+    .price-pill {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: var(--surface-oat);
+      border: 1px solid var(--hairline);
+      color: var(--clay);
+      border-radius: 9999px;
+      padding: 4px 12px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .eyebrow {
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+      font-weight: 500;
+    }
+
+    .btn-primary-vermilion {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: var(--vermilion);
+      color: var(--canvas);
+      border-radius: 9999px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary-vermilion:hover {
+      background-color: var(--vermilion-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(139, 0, 0, 0.18);
+    }
+
+    .btn-oat-pill {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: var(--surface-pill);
+      color: var(--ink);
+      border: 1px solid var(--hairline);
+      border-radius: 9999px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-oat-pill:hover {
+      background-color: #DFDDD1;
+      border-color: var(--hairline-strong);
     }
 
     .faq-content {
-      max-height: 1000px;
-      overflow: hidden;
-      transition: max-height 0.3s ease;
-    }
-
-    .faq-content.hidden {
-      max-height: 0;
+      transition: all 0.25s ease;
     }
 
     .scrollbar-hide::-webkit-scrollbar {
@@ -87,384 +168,428 @@
       scrollbar-width: none;
     }
 
-    nav, header, footer {
-      border-color: rgba(201, 169, 97, 0.1) !important;
-    }
-
-    /* 確保專業建議的 16px 基準字體應用於主要內文 */
     .content-text {
-      font-size: 1rem; /* 16px */
+      font-size: 1rem;
+      line-height: 1.9;
     }
   </style>
 </head>
-<body class="h-full overflow-auto">
-  <div id="app" class="w-full h-full">
-    <header class="py-16 px-6 text-center border-b">
-      <div class="mb-6">
-  <!-- 保持圓圈外框，內部換成 img 標籤 -->
-  <div class="w-16 h-16 rounded-full mx-auto mb-6 overflow-hidden flex items-center justify-center">
-    <img src="icon.png" alt="富日閣 Logo" class="w-full h-full object-contain">
-  </div>
-</div>
-      <h1 id="studio-name" class="text-5xl md:text-6xl font-light tracking-widest mb-6" style="letter-spacing: 0.15em; color: var(--color-accent);">富日閣</h1>
-      <p class="text-xs tracking-widest mb-8" style="color: var(--color-muted);">八字命理工作室</p>
-      <p id="tagline" class="max-w-md mx-auto leading-relaxed text-base font-light">
-        命不是用來被預言，而是用來被理解；<br>不是被動承受，而是主動選擇。
-      </p>
-      <div class="mt-8 flex flex-wrap justify-center gap-3">
-        <a href="Bazi.html" class="px-5 py-2.5 text-sm rounded border transition-all hover:opacity-90" style="border-color: var(--color-accent); color: var(--color-accent); background-color: rgba(201, 169, 97, 0.1);">線上八字排盤（白話 / 古典）</a>
-        <a href="lucky-days-2026.html" class="px-5 py-2.5 text-sm rounded border transition-all hover:opacity-90" style="border-color: rgba(201, 169, 97, 0.35); color: var(--color-text);">2026 天赦日全紀錄</a>
+<body class="min-h-full flex flex-col">
+  <div id="app" class="w-full flex-1 flex flex-col">
+
+    <!-- 頂部極簡功能列 -->
+    <div class="w-full border-b" style="background-color: var(--cream); border-color: var(--hairline);">
+      <div class="max-w-4xl mx-auto px-5 py-3 flex items-center justify-between gap-4 font-sans-ui text-xs">
+        <div class="flex items-center gap-2.5">
+          <img src="icon.png" alt="富日閣" class="w-6 h-6 rounded-full object-contain border" style="border-color: var(--hairline);">
+          <span class="font-medium tracking-widest" style="color: var(--ink);">富日閣</span>
+          <span class="hidden sm:inline" style="color: var(--ink-subtle);">· 正統三元地理與八字命理</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <a href="Bazi.html" class="transition-colors hover:underline" style="color: var(--vermilion); font-weight: 500;">八字排盤</a>
+          <a href="lucky-days-2026.html" class="transition-colors hover:underline" style="color: var(--ink-muted);">2026 天赦日</a>
+          <a href="https://lin.ee/OAcL5PRd" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center px-3 py-1 rounded-full transition-colors" style="background-color: var(--ink); color: var(--canvas);">LINE 預約</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero 首屏（Oura 靜謐留白 × 富日閣人文氣場） -->
+    <header class="hero-canvas py-16 md:py-24 px-6 text-center">
+      <div class="max-w-2xl mx-auto">
+        <div class="w-20 h-20 rounded-full mx-auto mb-7 p-1.5 bg-white shadow-sm flex items-center justify-center border" style="border-color: var(--hairline);">
+          <img src="icon.png" alt="富日閣 Logo" class="w-full h-full rounded-full object-contain">
+        </div>
+
+        <p class="eyebrow mb-4">八字命理工作室 · 慶昇老師主理</p>
+
+        <h1 id="studio-name" class="font-serif-editorial text-5xl md:text-6xl font-normal mb-6" style="letter-spacing: 0.2em; color: var(--ink);">富日閣</h1>
+
+        <p id="tagline" class="max-w-lg mx-auto text-base md:text-lg font-normal leading-loose mb-10" style="color: var(--ink-muted);">
+          命不是用來被預言，而是用來被理解；<br>不是被動承受，而是主動選擇。
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <a href="Bazi.html" class="btn-primary-vermilion inline-flex items-center gap-2 px-6 py-3 text-sm font-medium">
+            線上八字排盤（白話 / 古典）
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </a>
+          <a href="lucky-days-2026.html" class="btn-oat-pill inline-flex items-center px-6 py-3 text-sm font-medium">
+            2026 天赦日全紀錄
+          </a>
+        </div>
       </div>
     </header>
 
-    <nav class="sticky top-0 z-10" style="background-color: rgba(26, 31, 46, 0.95); backdrop-filter: blur(8px);">
+    <!-- 置頂燕麥膠囊分頁列（Anthropic 編輯導覽） -->
+    <nav class="sticky top-0 z-20 border-b" style="background-color: rgba(250, 249, 245, 0.92); backdrop-filter: blur(10px); border-color: var(--hairline);">
       <div class="max-w-4xl mx-auto px-4">
-        <div class="flex overflow-x-auto scrollbar-hide py-1" id="tab-nav">
-          <button class="tab-btn active flex-shrink-0 px-4 py-3 text-sm font-medium transition-all tracking-wide" data-tab="intro">老師簡介</button>
-          <button class="tab-btn flex-shrink-0 px-4 py-3 text-sm font-medium transition-all tracking-wide" data-tab="services">服務與價目</button>
-          <button class="tab-btn flex-shrink-0 px-4 py-3 text-sm font-medium transition-all tracking-wide" data-tab="booking">預約須知</button>
-          <button class="tab-btn flex-shrink-0 px-4 py-3 text-sm font-medium transition-all tracking-wide" data-tab="faq">常見問題</button>
-          <button class="tab-btn flex-shrink-0 px-4 py-3 text-sm font-medium transition-all tracking-wide" data-tab="aftercare">論命之後</button>
-          <button class="tab-btn flex-shrink-0 px-4 py-3 text-sm font-medium transition-all tracking-wide" data-tab="preparation">諮詢準備</button>
+        <div class="flex items-center sm:justify-center gap-1.5 overflow-x-auto scrollbar-hide py-3" id="tab-nav">
+          <button class="tab-btn active flex-shrink-0 px-4 py-2 text-sm tracking-wide" data-tab="intro">老師簡介</button>
+          <button class="tab-btn flex-shrink-0 px-4 py-2 text-sm tracking-wide" data-tab="services">服務與價目</button>
+          <button class="tab-btn flex-shrink-0 px-4 py-2 text-sm tracking-wide" data-tab="booking">預約須知</button>
+          <button class="tab-btn flex-shrink-0 px-4 py-2 text-sm tracking-wide" data-tab="faq">常見問題</button>
+          <button class="tab-btn flex-shrink-0 px-4 py-2 text-sm tracking-wide" data-tab="aftercare">論命之後</button>
+          <button class="tab-btn flex-shrink-0 px-4 py-2 text-sm tracking-wide" data-tab="preparation">諮詢準備</button>
         </div>
       </div>
     </nav>
 
-    <main class="max-w-4xl mx-auto px-4 py-12 pb-16">
-      
+    <!-- 主內容閱讀區 -->
+    <main class="max-w-4xl w-full mx-auto px-5 py-12 md:py-16 flex-1">
+
+      <!-- 1. 老師簡介 -->
       <section id="intro" class="tab-content">
         <div class="mb-10">
-          <h2 class="text-3xl font-light mb-2" style="letter-spacing: 0.05em; color: var(--color-accent);">老師簡介</h2>
-          <p class="text-sm" style="color: var(--color-muted);">認識富日閣的命理師</p>
+          <p class="eyebrow mb-2">ABOUT THE MASTER</p>
+          <h2 class="font-serif-editorial text-3xl md:text-4xl font-normal mb-2" style="letter-spacing: 0.06em; color: var(--ink);">老師簡介</h2>
+          <p class="font-sans-ui text-sm" style="color: var(--ink-muted);">認識富日閣的命理師與正統傳承脈絡</p>
         </div>
 
-        <div class="card p-8 mb-6">
-          <div class="flex-1">
-            <h3 id="teacher-name" class="text-2xl font-light mb-1" style="letter-spacing: 0.05em; color: var(--color-accent);">洪耀臨</h3>
-            <p class="text-xs mb-6" style="color: var(--color-accent); letter-spacing: 0.05em;">命理與風水的理性實踐者</p>
-            
-            <p id="teacher-bio" class="content-text leading-relaxed mb-4" style="color: var(--color-text);">
-              於三十歲時，正式投入命理與風水領域的系統性學習，師承黃榮南先師，循正統體系研修正三元地理學，建立完整而穩固的理論基礎。其後，深入研究三元水局與二十八宿之吉凶運用，並學習地理風水中龍脈尋穴、立向定穴等核心方法，重視實地觀察與理法驗證，而非流於形式或傳說。<br><br>
-              在時間與命運的研究上，長期專注於擇日天文曆則與八字天命推演，透過大量實務案例反覆驗證命理模型的適用性。至今累積超過二十五年的研究與論命經驗，處理過各類人生關鍵課題，包含方向選擇、運勢轉換與重要時點判斷。<br><br>
-              研修歷程中，廣泛參考古代命理典籍與歷史實例，並將其轉化為符合現代生活節奏的判斷方式，致力於協助來訪者以更清晰、理性的角度理解自身條件與人生節奏，做出合適且可行的選擇。<br><br>
-              承蒙師門賜字號「慶昇」，承續慶字輩系譜。始終秉持正統傳承與專業自律，不以恐嚇、不過度渲染，強調命理作為「理解趨勢與風險的工具」，而非決定人生的唯一答案。
-            </p>
+        <div class="editorial-card p-7 sm:p-10 mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 pb-6 mb-7 border-b" style="border-color: var(--hairline);">
+            <h3 id="teacher-name" class="font-serif-editorial text-2xl md:text-3xl font-normal" style="letter-spacing: 0.08em; color: var(--ink);">洪耀臨</h3>
+            <p class="font-sans-ui text-xs tracking-widest" style="color: var(--gold-deep);">字號「慶昇」｜命理與風水的理性實踐者</p>
+          </div>
 
-            <div id="bio-stats" class="mt-8 flex gap-6">
-              <div class="text-center">
-                <p class="text-2xl font-light" style="color: var(--color-accent);">25+</p>
-                <p class="text-xs" style="color: var(--color-muted);">年從業經驗</p>
-              </div>
-              <div class="text-center">
-                <p class="text-2xl font-light" style="color: var(--color-accent);">1000+</p>
-                <p class="text-xs" style="color: var(--color-muted);">人次諮詢</p>
-              </div>
-              <div class="text-center">
-                <p class="text-2xl font-light" style="color: var(--color-accent);">100%</p>
-                <p class="text-xs" style="color: var(--color-muted);">保密承諾</p>
-              </div>
+          <p id="teacher-bio" class="content-text mb-8" style="color: var(--ink-body);">
+            於三十歲時，正式投入命理與風水領域的系統性學習，師承黃榮南先師，循正統體系研修正三元地理學，建立完整而穩固的理論基礎。其後，深入研究三元水局與二十八宿之吉凶運用，並學習地理風水中龍脈尋穴、立向定穴等核心方法，重視實地觀察與理法驗證，而非流於形式或傳說。<br><br>
+            在時間與命運的研究上，長期專注於擇日天文曆則與八字天命推演，透過大量實務案例反覆驗證命理模型的適用性。至今累積超過二十五年的研究與論命經驗，處理過各類人生關鍵課題，包含方向選擇、運勢轉換與重要時點判斷。<br><br>
+            研修歷程中，廣泛參考古代命理典籍與歷史實例，並將其轉化為符合現代生活節奏的判斷方式，致力於協助來訪者以更清晰、理性的角度理解自身條件與人生節奏，做出合適且可行的選擇。<br><br>
+            承蒙師門賜字號「慶昇」，承續慶字輩系譜。始終秉持正統傳承與專業自律，不以恐嚇、不過度渲染，強調命理作為「理解趨勢與風險的工具」，而非決定人生的唯一答案。
+          </p>
+
+          <div id="bio-stats" class="oat-card grid grid-cols-3 divide-x py-5 px-2" style="border-color: var(--hairline);">
+            <div class="text-center px-2" style="border-color: var(--hairline);">
+              <p class="font-serif-editorial text-2xl sm:text-3xl font-normal" style="color: var(--vermilion);">25+</p>
+              <p class="font-sans-ui text-xs mt-1" style="color: var(--ink-muted);">年從業經驗</p>
+            </div>
+            <div class="text-center px-2" style="border-color: var(--hairline);">
+              <p class="font-serif-editorial text-2xl sm:text-3xl font-normal" style="color: var(--vermilion);">1000+</p>
+              <p class="font-sans-ui text-xs mt-1" style="color: var(--ink-muted);">人次諮詢</p>
+            </div>
+            <div class="text-center px-2" style="border-color: var(--hairline);">
+              <p class="font-serif-editorial text-2xl sm:text-3xl font-normal" style="color: var(--vermilion);">100%</p>
+              <p class="font-sans-ui text-xs mt-1" style="color: var(--ink-muted);">保密承諾</p>
             </div>
           </div>
         </div>
 
         <div class="grid md:grid-cols-2 gap-6">
-          <div class="card p-6">
-            <h4 class="font-medium mb-3 text-lg" style="color: var(--color-accent);">工作理念</h4>
-            <p class="content-text leading-relaxed" style="color: var(--color-text);">
+          <div class="oat-card p-7">
+            <p class="eyebrow mb-2">PHILOSOPHY</p>
+            <h4 class="font-sans-ui font-semibold mb-3 text-base" style="color: var(--ink);">工作理念</h4>
+            <p class="content-text" style="color: var(--ink-muted);">
               以命理作為理解人生節奏與風險的工具，透過清晰分析與實務經驗，協助做出適合當下與長遠發展的選擇。
             </p>
           </div>
-          <div class="card p-6">
-            <h4 class="font-medium mb-3 text-lg" style="color: var(--color-accent);">核心承諾</h4>
-            <p class="content-text leading-relaxed" style="color: var(--color-text);">
+          <div class="oat-card p-7">
+            <p class="eyebrow mb-2">COMMITMENT</p>
+            <h4 class="font-sans-ui font-semibold mb-3 text-base" style="color: var(--ink);">核心承諾</h4>
+            <p class="content-text" style="color: var(--ink-muted);">
               秉持專業與正統傳承，不製造恐慌、不過度渲染，提供理性、誠實且實踐的命理建議。
             </p>
           </div>
         </div>
       </section>
 
+      <!-- 2. 服務與價目 -->
       <section id="services" class="tab-content hidden">
         <div class="mb-10">
-          <h2 class="text-3xl font-light mb-2" style="letter-spacing: 0.05em; color: var(--color-accent);">服務與價目表</h2>
-          <p class="text-sm" style="color: var(--color-muted);">以八字為本，溫和解析人生方向，適合想更理解自己的人</p>
+          <p class="eyebrow mb-2">SERVICES &amp; PRICING</p>
+          <h2 class="font-serif-editorial text-3xl md:text-4xl font-normal mb-2" style="letter-spacing: 0.06em; color: var(--ink);">服務與價目表</h2>
+          <p class="font-sans-ui text-sm" style="color: var(--ink-muted);">以八字為本，溫和解析人生方向，適合想更理解自己的人</p>
         </div>
 
         <div class="mb-12">
-          <h3 class="text-xs font-medium mb-5 flex items-center" style="color: var(--color-accent); letter-spacing: 0.1em;">
-            <span class="mr-2">🪷</span>八字基礎服務
-          </h3>
+          <div class="flex items-center gap-3 mb-5 pb-2 border-b" style="border-color: var(--hairline);">
+            <span class="w-2 h-2 rounded-full" style="background-color: var(--vermilion);"></span>
+            <h3 class="font-sans-ui text-xs font-semibold tracking-widest" style="color: var(--ink);">八字基礎服務</h3>
+          </div>
           <div class="space-y-4">
-            <div class="card p-6">
-              <div class="flex justify-between items-start mb-3">
+            <div class="editorial-card p-6 sm:p-7">
+              <div class="flex justify-between items-start gap-4 mb-3">
                 <div>
-                  <h4 class="font-medium text-lg">八字論命-初批</h4>
-                  <p class="text-xs mt-1" style="color: var(--color-muted);">八字命盤排列</p>
+                  <h4 class="font-serif-editorial font-medium text-lg" style="color: var(--ink);">八字論命-初批</h4>
+                  <p class="font-sans-ui text-xs mt-1" style="color: var(--ink-subtle);">八字命盤排列</p>
                 </div>
-                <span class="text-base font-medium" style="color: var(--color-accent);">NT$800</span>
+                <span class="price-pill">NT$800</span>
               </div>
-              <p class="content-text" style="color: var(--color-muted);">適合初次接觸命理，了解整體人生走向與性格特質。</p>
+              <p class="content-text" style="color: var(--ink-muted);">適合初次接觸命理，了解整體人生走向與性格特質。</p>
             </div>
-            <div class="card p-6">
-              <div class="flex justify-between items-start mb-3">
+            <div class="editorial-card p-6 sm:p-7">
+              <div class="flex justify-between items-start gap-4 mb-3">
                 <div>
-                  <h4 class="font-medium text-lg">八字論命-深批</h4>
-                  <p class="text-xs mt-1" style="color: var(--color-muted);">八字運勢分析</p>
+                  <h4 class="font-serif-editorial font-medium text-lg" style="color: var(--ink);">八字論命-深批</h4>
+                  <p class="font-sans-ui text-xs mt-1" style="color: var(--ink-subtle);">八字運勢分析</p>
                 </div>
-                <span class="text-base font-medium" style="color: var(--color-accent);">NT$1,000</span>
+                <span class="price-pill">NT$1,000</span>
               </div>
-              <p class="content-text" style="color: var(--color-muted);">精闢八字命格，將其論命與論運做完整的分析，調和自己人際關係，提昇自我生活品質。</p>
+              <p class="content-text" style="color: var(--ink-muted);">精闢八字命格，將其論命與論運做完整的分析，調和自己人際關係，提昇自我生活品質。</p>
             </div>
-            <div class="card p-6">
-              <div class="flex justify-between items-start mb-3">
+            <div class="editorial-card p-6 sm:p-7">
+              <div class="flex justify-between items-start gap-4 mb-3">
                 <div>
-                  <h4 class="font-medium text-lg">八字命盤解析</h4>
-                  <p class="text-xs mt-1" style="color: var(--color-muted);">流年造命命書</p>
+                  <h4 class="font-serif-editorial font-medium text-lg" style="color: var(--ink);">八字命盤解析</h4>
+                  <p class="font-sans-ui text-xs mt-1" style="color: var(--ink-subtle);">流年造命命書</p>
                 </div>
-                <span class="text-base font-medium" style="color: var(--color-accent);">NT$2,000</span>
+                <span class="price-pill">NT$2,000</span>
               </div>
-              <p class="content-text" style="color: var(--color-muted);">視為自我專業的終身指南針，深入解析命盤結構，包含大運、流年、財運、感情、健康與人生重要課題。</p>
+              <p class="content-text" style="color: var(--ink-muted);">視為自我專業的終身指南針，深入解析命盤結構，包含大運、流年、財運、感情、健康與人生重要課題。</p>
             </div>
           </div>
         </div>
 
         <div class="mb-12">
-          <h3 class="text-xs font-medium mb-5 flex items-center" style="color: var(--color-accent); letter-spacing: 0.1em;">
-            <span class="mr-2">📅</span>擇日選吉
-          </h3>
+          <div class="flex items-center gap-3 mb-5 pb-2 border-b" style="border-color: var(--hairline);">
+            <span class="w-2 h-2 rounded-full" style="background-color: var(--gold);"></span>
+            <h3 class="font-sans-ui text-xs font-semibold tracking-widest" style="color: var(--ink);">擇日選吉</h3>
+          </div>
           <div class="space-y-4">
-            <div class="card p-6">
-              <div class="flex justify-between items-start mb-3">
-                <h4 class="font-medium text-lg">婚嫁擇日</h4>
-                <span class="text-base font-medium" style="color: var(--color-accent);">NT$3,600</span>
+            <div class="editorial-card p-6 sm:p-7">
+              <div class="flex justify-between items-start gap-4 mb-3">
+                <h4 class="font-serif-editorial font-medium text-lg" style="color: var(--ink);">婚嫁擇日</h4>
+                <span class="price-pill">NT$3,600</span>
               </div>
-              <p class="content-text" style="color: var(--color-muted);">訂婚所需注意之時辰事項、當日須避開之凶煞、結婚應該擇取之吉時、婚禮中該做之大方向，以及歸寧擇日的重要性。</p>
+              <p class="content-text" style="color: var(--ink-muted);">訂婚所需注意之時辰事項、當日須避開之凶煞、結婚應該擇取之吉時、婚禮中該做之大方向，以及歸寧擇日的重要性。</p>
             </div>
-            <div class="card p-6">
-              <div class="flex justify-between items-start mb-3">
-                <h4 class="font-medium text-lg">剖腹生產時辰</h4>
-                <span class="text-base font-medium" style="color: var(--color-accent);">NT$3,800</span>
+            <div class="editorial-card p-6 sm:p-7">
+              <div class="flex justify-between items-start gap-4 mb-3">
+                <h4 class="font-serif-editorial font-medium text-lg" style="color: var(--ink);">剖腹生產時辰</h4>
+                <span class="price-pill">NT$3,800</span>
               </div>
-              <p class="content-text" style="color: var(--color-muted);">需有胎兒預產期、父母生辰，依照父母八字命盤的推算出寶寶生產之良辰吉時。</p>
+              <p class="content-text" style="color: var(--ink-muted);">需有胎兒預產期、父母生辰，依照父母八字命盤的推算出寶寶生產之良辰吉時。</p>
             </div>
-            <div class="card p-6">
-              <div class="flex justify-between items-start mb-3">
-                <h4 class="font-medium text-lg">其他擇日</h4>
-                <span class="text-base font-medium" style="color: var(--color-accent);">NT$1,000</span>
+            <div class="editorial-card p-6 sm:p-7">
+              <div class="flex justify-between items-start gap-4 mb-3">
+                <h4 class="font-serif-editorial font-medium text-lg" style="color: var(--ink);">其他擇日</h4>
+                <span class="price-pill">NT$1,000</span>
               </div>
-              <p class="content-text" style="color: var(--color-muted);">開市開工，入宅安床，開刀醫病，移涉祈福吉時良辰。</p>
+              <p class="content-text" style="color: var(--ink-muted);">開市開工，入宅安床，開刀醫病，移涉祈福吉時良辰。</p>
             </div>
           </div>
         </div>
 
         <div class="mb-12">
-          <h3 class="text-xs font-medium mb-5 flex items-center" style="color: var(--color-accent); letter-spacing: 0.1em;">
-            <span class="mr-2">🧭</span>風水與姓名
-          </h3>
+          <div class="flex items-center gap-3 mb-5 pb-2 border-b" style="border-color: var(--hairline);">
+            <span class="w-2 h-2 rounded-full" style="background-color: var(--clay);"></span>
+            <h3 class="font-sans-ui text-xs font-semibold tracking-widest" style="color: var(--ink);">風水與姓名</h3>
+          </div>
           <div class="space-y-4">
-            <div class="card p-6">
-              <div class="flex justify-between items-start mb-3">
-                <h4 class="font-medium text-lg">風水諮詢</h4>
-                <span class="text-base font-medium" style="color: var(--color-accent);">NT$1,000</span>
+            <div class="editorial-card p-6 sm:p-7">
+              <div class="flex justify-between items-start gap-4 mb-3">
+                <h4 class="font-serif-editorial font-medium text-lg" style="color: var(--ink);">風水諮詢</h4>
+                <span class="price-pill">NT$1,000</span>
               </div>
-              <p class="content-text" style="color: var(--color-muted);">從生活空間出發，調整能量流動，讓日常更順暢。</p>
+              <p class="content-text" style="color: var(--ink-muted);">從生活空間出發，調整能量流動，讓日常更順暢。</p>
             </div>
-            <div class="card p-6">
-              <div class="flex justify-between items-start mb-3">
-                <h4 class="font-medium text-lg">姓名學</h4>
-                <span class="text-base font-medium" style="color: var(--color-accent);">NT$1,000</span>
+            <div class="editorial-card p-6 sm:p-7">
+              <div class="flex justify-between items-start gap-4 mb-3">
+                <h4 class="font-serif-editorial font-medium text-lg" style="color: var(--ink);">姓名學</h4>
+                <span class="price-pill">NT$1,000</span>
               </div>
-              <p class="content-text" style="color: var(--color-muted);">從姓名結構與數理配置出發，分析名字所呈現的整體特質與發展傾向，並提供具體、可行的調整建議。</p>
+              <p class="content-text" style="color: var(--ink-muted);">從姓名結構與數理配置出發，分析名字所呈現的整體特質與發展傾向，並提供具體、可行的調整建議。</p>
             </div>
-            <div class="card p-6">
-              <div class="flex justify-between items-start mb-3">
-                <h4 class="font-medium text-lg">改名取偏名</h4>
-                <span class="text-base font-medium" style="color: var(--color-accent);">NT$1,800</span>
+            <div class="editorial-card p-6 sm:p-7">
+              <div class="flex justify-between items-start gap-4 mb-3">
+                <h4 class="font-serif-editorial font-medium text-lg" style="color: var(--ink);">改名取偏名</h4>
+                <span class="price-pill">NT$1,800</span>
               </div>
-              <p class="content-text" style="color: var(--color-muted);">鑑定姓名之吉凶後，依個人之八字利弊，再決定是否改名或者使用偏名來避免改名之麻煩，讓自己擁有福緣和時運、享受人生。</p>
+              <p class="content-text" style="color: var(--ink-muted);">鑑定姓名之吉凶後，依個人之八字利弊，再決定是否改名或者使用偏名來避免改名之麻煩，讓自己擁有福緣和時運、享受人生。</p>
             </div>
-            <div class="card p-6">
-              <div class="flex justify-between items-start mb-3">
-                <h4 class="font-medium text-lg">企業公司命名改名</h4>
-                <span class="text-base font-medium" style="color: var(--color-accent);">NT$3,600</span>
+            <div class="editorial-card p-6 sm:p-7">
+              <div class="flex justify-between items-start gap-4 mb-3">
+                <h4 class="font-serif-editorial font-medium text-lg" style="color: var(--ink);">企業公司命名改名</h4>
+                <span class="price-pill">NT$3,600</span>
               </div>
-              <p class="content-text" style="color: var(--color-muted);">需要一個相當吉利與有力之名，讓公司的業績與營運能一直領先，需附同公司之性質，以及負責人的基本詳細資料，並且了解公司之趨吉避凶方向的提供。</p>
+              <p class="content-text" style="color: var(--ink-muted);">需要一個相當吉利與有力之名，讓公司的業績與營運能一直領先，需附同公司之性質，以及負責人的基本詳細資料，並且了解公司之趨吉避凶方向的提供。</p>
             </div>
           </div>
         </div>
 
         <div class="mb-12">
-          <h3 class="text-xs font-medium mb-5 flex items-center" style="color: var(--color-accent); letter-spacing: 0.1em;">
-            <span class="mr-2">👶</span>寶寶取名
-          </h3>
+          <div class="flex items-center gap-3 mb-5 pb-2 border-b" style="border-color: var(--hairline);">
+            <span class="w-2 h-2 rounded-full" style="background-color: var(--olive);"></span>
+            <h3 class="font-sans-ui text-xs font-semibold tracking-widest" style="color: var(--ink);">寶寶取名</h3>
+          </div>
           <div class="space-y-4">
-            <div class="card p-6">
-              <div class="flex justify-between items-start mb-3">
+            <div class="editorial-card p-6 sm:p-7">
+              <div class="flex justify-between items-start gap-4 mb-3">
                 <div>
-                  <h4 class="font-medium text-lg">寶寶取名（不含命盤）</h4>
-                  <p class="text-xs mt-1" style="color: var(--color-muted);">配合父母運勢</p>
+                  <h4 class="font-serif-editorial font-medium text-lg" style="color: var(--ink);">寶寶取名（不含命盤）</h4>
+                  <p class="font-sans-ui text-xs mt-1" style="color: var(--ink-subtle);">配合父母運勢</p>
                 </div>
-                <span class="text-base font-medium" style="color: var(--color-accent);">NT$2,000</span>
+                <span class="price-pill">NT$2,000</span>
               </div>
-              <p class="content-text" style="color: var(--color-muted);">依出生時間與父母八字時運，從姓名數理結構進行整體配置，提供穩定且適用的人生姓名建議。</p>
+              <p class="content-text" style="color: var(--ink-muted);">依出生時間與父母八字時運，從姓名數理結構進行整體配置，提供穩定且適用的人生姓名建議。</p>
             </div>
-            <div class="card p-6">
-              <div class="flex justify-between items-start mb-3">
+            <div class="editorial-card p-6 sm:p-7">
+              <div class="flex justify-between items-start gap-4 mb-3">
                 <div>
-                  <h4 class="font-medium text-lg">寶寶取名（含命盤）</h4>
-                  <p class="text-xs mt-1" style="color: var(--color-muted);">完整命盤分析</p>
+                  <h4 class="font-serif-editorial font-medium text-lg" style="color: var(--ink);">寶寶取名（含命盤）</h4>
+                  <p class="font-sans-ui text-xs mt-1" style="color: var(--ink-subtle);">完整命盤分析</p>
                 </div>
-                <span class="text-base font-medium" style="color: var(--color-accent);">NT$3,800</span>
+                <span class="price-pill">NT$3,800</span>
               </div>
-              <p class="content-text" style="color: var(--color-muted);">以寶寶生辰八字建立命盤，分析五行與先天特質，結合父母命盤，透過字義、音律與數理進行平衡，為孩子打造具長期適用性的人生之名。</p>
+              <p class="content-text" style="color: var(--ink-muted);">以寶寶生辰八字建立命盤，分析五行與先天特質，結合父母命盤，透過字義、音律與數理進行平衡，為孩子打造具長期適用性的人生之名。</p>
             </div>
           </div>
         </div>
 
         <div>
-          <h3 class="text-xs font-medium mb-5 flex items-center" style="color: var(--color-accent); letter-spacing: 0.1em;">
-            <span class="mr-2">🏔</span>進階與專案服務（採面議制）
-          </h3>
-          <div class="card p-6">
-            <p class="content-text mb-6" style="color: var(--color-muted);">下列服務屬於高度客製與情境判斷，將於初步溝通後評估是否適合進行。</p>
-            <div class="space-y-6">
+          <div class="flex items-center gap-3 mb-5 pb-2 border-b" style="border-color: var(--hairline);">
+            <span class="w-2 h-2 rounded-full" style="background-color: var(--ink);"></span>
+            <h3 class="font-sans-ui text-xs font-semibold tracking-widest" style="color: var(--ink);">進階與專案服務（採面議制）</h3>
+          </div>
+          <div class="oat-card p-7 sm:p-8">
+            <p class="content-text mb-7 pb-5 border-b" style="color: var(--ink-muted); border-color: var(--hairline);">下列服務屬於高度客製與情境判斷，將於初步溝通後評估是否適合進行。</p>
+            <div class="space-y-7">
               <div>
-                <h4 class="font-medium mb-2 text-lg">地理勘輿｜面議</h4>
-                <ul class="space-y-2 content-text" style="color: var(--color-muted);">
+                <h4 class="font-serif-editorial font-medium mb-2 text-lg" style="color: var(--ink);">地理勘輿｜面議</h4>
+                <ul class="space-y-2 content-text" style="color: var(--ink-muted);">
                   <li>• 陽宅風水鑑定與破解不利陰煞，擇局吉地方位與謝土</li>
                   <li>• 企業總部、辦公室、商店、子公司風水鑑定佈局方位與謝土</li>
                   <li>• 房屋裝潢開工、工地、建地、制煞、破解不利方位、風水勘輿與佈局謝土</li>
                 </ul>
               </div>
-              <div>
-                <h4 class="font-medium mb-2 text-lg">開運印鑑學｜面議</h4>
-                <p class="content-text" style="color: var(--color-muted);">開運印鑑，需要經過特殊的開光，依個人命盤與使用目的設計，重視實用性與長期穩定性。</p>
+              <div class="pt-6 border-t" style="border-color: var(--hairline);">
+                <h4 class="font-serif-editorial font-medium mb-2 text-lg" style="color: var(--ink);">開運印鑑學｜面議</h4>
+                <p class="content-text" style="color: var(--ink-muted);">開運印鑑，需要經過特殊的開光，依個人命盤與使用目的設計，重視實用性與長期穩定性。</p>
               </div>
-              <div>
-                <h4 class="font-medium mb-2 text-lg">草人祭改（調整性儀式）｜面議</h4>
-                <p class="content-text" style="color: var(--color-muted);">屬於特定情境下的調整性命理應用，非常稀有服務。將依個人命盤結構、當下運勢與實際處境進行完整評估，確認是否適合介入。富日閣不以恐嚇或承諾結果為前提，而是謹慎處理人生卡關狀況，理解何時需要「結構轉換」的時機。</p>
+              <div class="pt-6 border-t" style="border-color: var(--hairline);">
+                <h4 class="font-serif-editorial font-medium mb-2 text-lg" style="color: var(--ink);">草人祭改（調整性儀式）｜面議</h4>
+                <p class="content-text" style="color: var(--ink-muted);">屬於特定情境下的調整性命理應用，非常稀有服務。將依個人命盤結構、當下運勢與實際處境進行完整評估，確認是否適合介入。富日閣不以恐嚇或承諾結果為前提，而是謹慎處理人生卡關狀況，理解何時需要「結構轉換」的時機。</p>
               </div>
-              <div>
-                <h4 class="font-medium mb-2 text-lg">生基（長期格局規劃）｜面議</h4>
-                <p class="content-text" style="color: var(--color-muted);">為高階命理與風水應用之一，重視長期運勢結構與人生節奏的重新配置。此項服務並非用於短期轉運，而是針對條件成熟、方向明確者進行審慎評估後，才會建議是否進行。</p>
+              <div class="pt-6 border-t" style="border-color: var(--hairline);">
+                <h4 class="font-serif-editorial font-medium mb-2 text-lg" style="color: var(--ink);">生基（長期格局規劃）｜面議</h4>
+                <p class="content-text" style="color: var(--ink-muted);">為高階命理與風水應用之一，重視長期運勢結構與人生節奏的重新配置。此項服務並非用於短期轉運，而是針對條件成熟、方向明確者進行審慎評估後，才會建議是否進行。</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
+      <!-- 3. 預約須知 -->
       <section id="booking" class="tab-content hidden">
         <div class="mb-10">
-          <h2 class="text-3xl font-light mb-2" style="letter-spacing: 0.05em; color: var(--color-accent);">預約須知</h2>
+          <p class="eyebrow mb-2">APPOINTMENTS</p>
+          <h2 class="font-serif-editorial text-3xl md:text-4xl font-normal mb-2" style="letter-spacing: 0.06em; color: var(--ink);">預約須知</h2>
+          <p class="font-sans-ui text-sm" style="color: var(--ink-muted);">一對一專注對話，請提前預約保留專屬時段</p>
         </div>
         <div class="space-y-6">
-          <div class="card p-8">
-            <h3 class="font-medium mb-4 text-lg">預約方式</h3>
-            <div class="content-text space-y-4" style="color: var(--color-muted);">
-              <p>採 <span style="color: var(--color-text);">預約制</span>，請提前聯繫確認時段。</p>
-              <p>請透過 <span style="color: var(--color-text);">LINE 官方帳號（@702epsyl）</span> 預約，告知您希望諮詢的主題與偏好時段。收到訊息後，我們會在 1-2 個工作天內回覆確認。</p>
-              <div class="pt-2">
-                <a href="https://lin.ee/OAcL5PRd" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded text-sm font-medium transition-all hover:opacity-90" style="background-color: var(--color-accent); color: var(--color-surface);">
+          <div class="editorial-card p-7 sm:p-9">
+            <h3 class="font-sans-ui font-semibold mb-5 text-base tracking-wide" style="color: var(--ink);">預約方式</h3>
+            <div class="content-text space-y-4" style="color: var(--ink-muted);">
+              <p>採 <strong style="color: var(--ink);">預約制</strong>，請提前聯繫確認時段。</p>
+              <p>請透過 <strong style="color: var(--ink);">LINE 官方帳號（@702epsyl）</strong> 預約，告知您希望諮詢的主題與偏好時段。收到訊息後，我們會在 1-2 個工作天內回覆確認。</p>
+              <div class="py-3">
+                <a href="https://lin.ee/OAcL5PRd" target="_blank" rel="noopener noreferrer" class="btn-primary-vermilion inline-flex items-center gap-2 px-6 py-3 text-sm font-medium">
                   前往 LINE 官方帳號預約（@702epsyl）
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                 </a>
               </div>
-              <p>若需取消或改期，請於 <span style="color: var(--color-text);">24 小時前</span>告知。</p>
+              <p>若需取消或改期，請於 <strong style="color: var(--ink);">24 小時前</strong>告知。</p>
               <p>命理解析屬於個人化服務，請準時赴席，讓時間完整留給你。</p>
               <p>若臨時身體狀態不佳，可安心改期，我們理解人生的變化。</p>
             </div>
           </div>
-          <div class="card p-8">
-            <h3 class="font-medium mb-3 text-lg">關於時間的約定</h3>
-            <p class="content-text" style="color: var(--color-muted);">
+          <div class="oat-card p-7 sm:p-9">
+            <h3 class="font-sans-ui font-semibold mb-3 text-base tracking-wide" style="color: var(--ink);">關於時間的約定</h3>
+            <p class="content-text" style="color: var(--ink-muted);">
               每次諮詢都是雙方專注投入的時間。命理解析屬於個人化服務，預留時段讓彼此都能珍惜這段對話的機會。如有特殊狀況，歡迎提前溝通。
             </p>
           </div>
         </div>
       </section>
 
+      <!-- 4. 常見問題 -->
       <section id="faq" class="tab-content hidden">
         <div class="mb-10">
-          <h2 class="text-3xl font-light mb-2" style="letter-spacing: 0.05em; color: var(--color-accent);">常見問題</h2>
-          <p class="text-xs" style="color: var(--color-muted);">初次接觸命理的朋友，可能會有這些疑惑</p>
+          <p class="eyebrow mb-2">QUESTIONS &amp; ANSWERS</p>
+          <h2 class="font-serif-editorial text-3xl md:text-4xl font-normal mb-2" style="letter-spacing: 0.06em; color: var(--ink);">常見問題</h2>
+          <p class="font-sans-ui text-sm" style="color: var(--ink-muted);">初次接觸命理的朋友，可能會有這些疑惑</p>
         </div>
-        <div class="space-y-4">
-          <div class="card overflow-hidden">
-            <button class="w-full px-6 py-5 text-left flex items-center justify-between" onclick="toggleFaq(this)">
-              <span class="font-medium text-lg">我需要「相信」命理才能諮詢嗎？</span>
-              <svg class="w-4 h-4 flex-shrink-0 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/></svg>
+        <div class="space-y-3.5">
+          <div class="editorial-card overflow-hidden">
+            <button type="button" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 hover:bg-[#F5F4ED]/60 transition-colors" onclick="toggleFaq(this)">
+              <span class="font-serif-editorial font-medium text-base sm:text-lg" style="color: var(--ink);">我需要「相信」命理才能諮詢嗎？</span>
+              <svg class="w-4 h-4 flex-shrink-0 transition-transform" style="color: var(--ink-subtle);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M19 9l-7 7-7-7"/></svg>
             </button>
-            <div class="faq-content px-6 pb-5 hidden">
-              <p class="content-text" style="color: var(--color-muted);">不需要。命理是一種觀察與分析的工具，就像健康檢查報告一樣，你不需要「相信」它才能閱讀它。保持開放但理性的態度，反而更能從諮詢中獲得有意義的觀點。懷疑與提問都是歡迎的。</p>
+            <div class="faq-content px-6 pb-6 hidden border-t pt-4" style="border-color: var(--hairline);">
+              <p class="content-text" style="color: var(--ink-muted);">不需要。命理是一種觀察與分析的工具，就像健康檢查報告一樣，你不需要「相信」它才能閱讀它。保持開放但理性的態度，反而更能從諮詢中獲得有意義的觀點。懷疑與提問都是歡迎的。</p>
             </div>
           </div>
-          <div class="card overflow-hidden">
-            <button class="w-full px-6 py-5 text-left flex items-center justify-between" onclick="toggleFaq(this)">
-              <span class="font-medium text-lg">會不會聽到負面的預言？</span>
-              <svg class="w-4 h-4 flex-shrink-0 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/></svg>
+          <div class="editorial-card overflow-hidden">
+            <button type="button" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 hover:bg-[#F5F4ED]/60 transition-colors" onclick="toggleFaq(this)">
+              <span class="font-serif-editorial font-medium text-base sm:text-lg" style="color: var(--ink);">會不會聽到負面的預言？</span>
+              <svg class="w-4 h-4 flex-shrink-0 transition-transform" style="color: var(--ink-subtle);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M19 9l-7 7-7-7"/></svg>
             </button>
-            <div class="faq-content px-6 pb-5 hidden">
-              <p class="content-text" style="color: var(--color-muted);">這裡不做恐嚇式的預言。命盤呈現的是傾向與可能性，不是不可改變的定數。我會誠實說明可能需要注意的地方，但重點在於「如何理解」和「可以怎麼做」，而不是製造焦慮。如果有任何讓你不舒服的地方，隨時可以暫停或提問。</p>
+            <div class="faq-content px-6 pb-6 hidden border-t pt-4" style="border-color: var(--hairline);">
+              <p class="content-text" style="color: var(--ink-muted);">這裡不做恐嚇式的預言。命盤呈現的是傾向與可能性，不是不可改變的定數。我會誠實說明可能需要注意的地方，但重點在於「如何理解」和「可以怎麼做」，而不是製造焦慮。如果有任何讓你不舒服的地方，隨時可以暫停或提問。</p>
             </div>
           </div>
-          <div class="card overflow-hidden">
-            <button class="w-full px-6 py-5 text-left flex items-center justify-between" onclick="toggleFaq(this)">
-              <span class="font-medium text-lg">人生低潮時適合諮詢嗎？</span>
-              <svg class="w-4 h-4 flex-shrink-0 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/></svg>
+          <div class="editorial-card overflow-hidden">
+            <button type="button" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 hover:bg-[#F5F4ED]/60 transition-colors" onclick="toggleFaq(this)">
+              <span class="font-serif-editorial font-medium text-base sm:text-lg" style="color: var(--ink);">人生低潮時適合諮詢嗎？</span>
+              <svg class="w-4 h-4 flex-shrink-0 transition-transform" style="color: var(--ink-subtle);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M19 9l-7 7-7-7"/></svg>
             </button>
-            <div class="faq-content px-6 pb-5 hidden">
-              <p class="content-text" style="color: var(--color-muted);">視情況判定。如果你正處於急性情緒危機，建議先尋求心理諮商或專業協助。命理諮詢適合在情緒相對穩定、能夠接受資訊並思考的狀態下進行。如果只是人生遇到困難、需要另一個角度看事情，那麼諮詢可能會有幫助。不確定的話，可以先聊聊你的狀況。</p>
+            <div class="faq-content px-6 pb-6 hidden border-t pt-4" style="border-color: var(--hairline);">
+              <p class="content-text" style="color: var(--ink-muted);">視情況判定。如果你正處於急性情緒危機，建議先尋求心理諮商或專業協助。命理諮詢適合在情緒相對穩定、能夠接受資訊並思考的狀態下進行。如果只是人生遇到困難、需要另一個角度看事情，那麼諮詢可能會有幫助。不確定的話，可以先聊聊你的狀況。</p>
             </div>
           </div>
-          <div class="card overflow-hidden">
-            <button class="w-full px-6 py-5 text-left flex items-center justify-between" onclick="toggleFaq(this)">
-              <span class="font-medium text-lg">諮詢內容會保密嗎？</span>
-              <svg class="w-4 h-4 flex-shrink-0 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/></svg>
+          <div class="editorial-card overflow-hidden">
+            <button type="button" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 hover:bg-[#F5F4ED]/60 transition-colors" onclick="toggleFaq(this)">
+              <span class="font-serif-editorial font-medium text-base sm:text-lg" style="color: var(--ink);">諮詢內容會保密嗎？</span>
+              <svg class="w-4 h-4 flex-shrink-0 transition-transform" style="color: var(--ink-subtle);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M19 9l-7 7-7-7"/></svg>
             </button>
-            <div class="faq-content px-6 pb-5 hidden">
-              <p class="content-text" style="color: var(--color-muted);">絕對保密。您的個人資料與諮詢內容不會對外揭露，也不會用於任何其他用途。這是基本的職業倫理，也是信任的基礎。</p>
+            <div class="faq-content px-6 pb-6 hidden border-t pt-4" style="border-color: var(--hairline);">
+              <p class="content-text" style="color: var(--ink-muted);">絕對保密。您的個人資料與諮詢內容不會對外揭露，也不會用於任何其他用途。這是基本的職業倫理，也是信任的基礎。</p>
             </div>
           </div>
-          <div class="card overflow-hidden">
-            <button class="w-full px-6 py-5 text-left flex items-center justify-between" onclick="toggleFaq(this)">
-              <span class="font-medium text-lg">可以幫別人問命嗎？</span>
-              <svg class="w-4 h-4 flex-shrink-0 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/></svg>
+          <div class="editorial-card overflow-hidden">
+            <button type="button" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 hover:bg-[#F5F4ED]/60 transition-colors" onclick="toggleFaq(this)">
+              <span class="font-serif-editorial font-medium text-base sm:text-lg" style="color: var(--ink);">可以幫別人問命嗎？</span>
+              <svg class="w-4 h-4 flex-shrink-0 transition-transform" style="color: var(--ink-subtle);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M19 9l-7 7-7-7"/></svg>
             </button>
-            <div class="faq-content px-6 pb-5 hidden">
-              <p class="content-text" style="color: var(--color-muted);">原則上，命理諮詢最好由當事人親自進行。如果是想了解親人（如子女、父母）的狀況以促進相處，可以說明緣由後討論。但不接受在對方不知情的情況下，單方面詢問伴侶或他人的命盤。</p>
+            <div class="faq-content px-6 pb-6 hidden border-t pt-4" style="border-color: var(--hairline);">
+              <p class="content-text" style="color: var(--ink-muted);">原則上，命理諮詢最好由當事人親自進行。如果是想了解親人（如子女、父母）的狀況以促進相處，可以說明緣由後討論。但不接受在對方不知情的情況下，單方面詢問伴侶或他人的命盤。</p>
             </div>
           </div>
-          <div class="card overflow-hidden">
-            <button class="w-full px-6 py-5 text-left flex items-center justify-between" onclick="toggleFaq(this)">
-              <span class="font-medium text-lg">命理跟心理諮商有什麼不同？</span>
-              <svg class="w-4 h-4 flex-shrink-0 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/></svg>
+          <div class="editorial-card overflow-hidden">
+            <button type="button" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 hover:bg-[#F5F4ED]/60 transition-colors" onclick="toggleFaq(this)">
+              <span class="font-serif-editorial font-medium text-base sm:text-lg" style="color: var(--ink);">命理跟心理諮商有什麼不同？</span>
+              <svg class="w-4 h-4 flex-shrink-0 transition-transform" style="color: var(--ink-subtle);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M19 9l-7 7-7-7"/></svg>
             </button>
-            <div class="faq-content px-6 pb-5 hidden">
-              <p class="content-text" style="color: var(--color-muted);">命理提供的是一種結構性的自我理解框架，從時間與格局的角度看人生主題。心理諮商則著重情緒處理、創傷療癒與行為改變。兩者可以互補，但不能互相取代。如果你有明確的心理困擾，建議優先尋求心理專業協助。</p>
+            <div class="faq-content px-6 pb-6 hidden border-t pt-4" style="border-color: var(--hairline);">
+              <p class="content-text" style="color: var(--ink-muted);">命理提供的是一種結構性的自我理解框架，從時間與格局的角度看人生主題。心理諮商則著重情緒處理、創傷療癒與行為改變。兩者可以互補，但不能互相取代。如果你有明確的心理困擾，建議優先尋求心理專業協助。</p>
             </div>
           </div>
         </div>
       </section>
 
+      <!-- 5. 論命之後 -->
       <section id="aftercare" class="tab-content hidden">
         <div class="mb-10">
-          <h2 class="text-3xl font-light mb-2" style="letter-spacing: 0.05em; color: var(--color-accent);">論命之後</h2>
-          <p class="text-xs" style="color: var(--color-muted);">諮詢結束後，如何與這些資訊共處</p>
+          <p class="eyebrow mb-2">AFTER THE CONSULTATION</p>
+          <h2 class="font-serif-editorial text-3xl md:text-4xl font-normal mb-2" style="letter-spacing: 0.06em; color: var(--ink);">論命之後</h2>
+          <p class="font-sans-ui text-sm" style="color: var(--ink-muted);">諮詢結束後，如何與這些資訊共處</p>
         </div>
-        <div class="space-y-6">
-          <div class="card p-8">
-            <h3 class="font-medium mb-4 text-lg">命理是參考，不是答案</h3>
-            <p class="content-text" style="color: var(--color-muted);">諮詢提供的是一種觀看自己的角度，幫助你理解傾向與可能性。但人生的選擇權，始終在你手上。命盤不會替你做決定，也不應該成為逃避責任的藉口。</p>
+        <div class="space-y-5">
+          <div class="editorial-card p-7 sm:p-8">
+            <h3 class="font-sans-ui font-semibold mb-3 text-base" style="color: var(--ink);">命理是參考，不是答案</h3>
+            <p class="content-text" style="color: var(--ink-muted);">諮詢提供的是一種觀看自己的角度，幫助你理解傾向與可能性。但人生的選擇權，始終在你手上。命盤不會替你做決定，也不應該成為逃避責任的藉口。</p>
           </div>
-          <div class="card p-8">
-            <h3 class="font-medium mb-4 text-lg">給自己沉澱的時間</h3>
-            <p class="content-text" style="color: var(--color-muted);">諮詢後可能會有很多想法湧現，這是正常的。不需要立刻做出什麼改變或決定。讓這些資訊沉澱，在日常生活中慢慢觀察、驗證，找到對你有意義的部分。</p>
+          <div class="editorial-card p-7 sm:p-8">
+            <h3 class="font-sans-ui font-semibold mb-3 text-base" style="color: var(--ink);">給自己沉澱的時間</h3>
+            <p class="content-text" style="color: var(--ink-muted);">諮詢後可能會有很多想法湧現，這是正常的。不需要立刻做出什麼改變或決定。讓這些資訊沉澱，在日常生活中慢慢觀察、驗證，找到對你有意義的部分。</p>
           </div>
-          <div class="card p-8">
-            <h3 class="font-medium mb-4 text-lg">歡迎後續提問</h3>
-            <p class="content-text" style="color: var(--color-muted);">如果諮詢後有任何疑問，或是在生活中遇到相關的情境想要討論，歡迎隨時聯繫。簡短的問題可以透過訊息回覆，較複雜的議題可以安排追蹤諮詢。</p>
+          <div class="editorial-card p-7 sm:p-8">
+            <h3 class="font-sans-ui font-semibold mb-3 text-base" style="color: var(--ink);">歡迎後續提問</h3>
+            <p class="content-text" style="color: var(--ink-muted);">如果諮詢後有任何疑問，或是在生活中遇到相關的情境想要討論，歡迎隨時聯繫。簡短的問題可以透過訊息回覆，較複雜的議題可以安排追蹤諮詢。</p>
           </div>
-          <div class="card p-8 text-center">
-            <h3 class="font-medium mb-4 text-lg" style="color: var(--color-accent);">一個提醒</h3>
-            <p class="content-text" style="color: var(--color-text);">
+          <div class="p-8 sm:p-10 text-center rounded-xl border" style="background-color: var(--cream); border-color: rgba(188, 146, 76, 0.45);">
+            <p class="eyebrow mb-3">A GENTLE REMINDER</p>
+            <h3 class="font-serif-editorial font-medium mb-4 text-xl" style="color: var(--ink);">一個提醒</h3>
+            <p class="content-text max-w-xl mx-auto" style="color: var(--ink-body);">
               「命」這個字，在這裡的意義不是宿命，而是理解自己的一種方式。<br><br>
               理解之後，你仍然可以選擇順應、調整，或者挑戰。<br>
               最後，活出什麼樣的人生，是你自己決定。
@@ -473,109 +598,113 @@
         </div>
       </section>
 
+      <!-- 6. 諮詢準備 -->
       <section id="preparation" class="tab-content hidden">
         <div class="mb-10">
-          <h2 class="text-3xl font-light mb-2" style="letter-spacing: 0.05em; color: var(--color-accent);">諮詢準備</h2>
-          <p class="text-xs" style="color: var(--color-muted);">讓我們的對話更有效率</p>
+          <p class="eyebrow mb-2">PREPARATION</p>
+          <h2 class="font-serif-editorial text-3xl md:text-4xl font-normal mb-2" style="letter-spacing: 0.06em; color: var(--ink);">諮詢準備</h2>
+          <p class="font-sans-ui text-sm" style="color: var(--ink-muted);">讓我們的對話更有效率、更聚焦</p>
         </div>
         <div class="space-y-6">
-          <div class="card p-8">
-            <h3 class="font-medium mb-6 text-lg">需要準備的資料</h3>
-            <div class="space-y-4 content-text" style="color: var(--color-muted);">
+          <div class="editorial-card p-7 sm:p-8">
+            <h3 class="font-sans-ui font-semibold mb-5 text-base" style="color: var(--ink);">需要準備的資料</h3>
+            <div class="space-y-3.5 content-text" style="color: var(--ink-muted);">
               <p>• 國曆出生年月日（西元年份）</p>
               <p>• 出生時辰（盡可能精確，若不確定請告知大約範圍）</p>
               <p>• 出生地點（城市即可，用於時區校正）</p>
               <p>• 想諮詢的主題或問題（可以是具體問題，也可以是模糊的困惑）</p>
-              <p class="text-xs pt-4 border-t" style="border-color: rgba(201, 169, 97, 0.1);">＊若查不到出生時辰，仍可進行諮詢，但部分分析會較為概略</p>
+              <p class="font-sans-ui text-xs pt-4 border-t" style="color: var(--ink-subtle); border-color: var(--hairline);">＊若查不到出生時辰，仍可進行諮詢，但部分分析會較為概略</p>
             </div>
           </div>
 
-          <div class="space-y-6">
-            <div class="card p-6 sm:p-8">
-              <h3 class="font-medium mb-4 flex items-center text-green-400 text-lg">
-                <span class="w-8 h-8 rounded-full bg-green-900/30 flex items-center justify-center mr-3">
-                  <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 13l4 4L19 7"/>
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="p-6 sm:p-8 rounded-xl border" style="background-color: var(--olive-bg); border-color: #D2DFD0;">
+              <h3 class="font-sans-ui font-semibold mb-4 flex items-center text-base" style="color: var(--olive);">
+                <span class="w-7 h-7 rounded-full flex items-center justify-center mr-3" style="background-color: rgba(47, 82, 56, 0.12);">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                   </svg>
                 </span>
                 適合諮詢的狀態
               </h3>
-              <ul class="space-y-3 content-text" style="color: var(--color-muted);">
+              <ul class="space-y-3 content-text" style="color: var(--ink-body);">
                 <li class="flex items-start">
-                  <span class="text-green-400 mr-2">✓</span>
+                  <span class="mr-2 font-bold" style="color: var(--olive);">✓</span>
                   對自己感到好奇，想要更了解自己
                 </li>
                 <li class="flex items-start">
-                  <span class="text-green-400 mr-2">✓</span>
+                  <span class="mr-2 font-bold" style="color: var(--olive);">✓</span>
                   面臨選擇，想要多一個參考角度
                 </li>
                 <li class="flex items-start">
-                  <span class="text-green-400 mr-2">✓</span>
+                  <span class="mr-2 font-bold" style="color: var(--olive);">✓</span>
                   情緒相對穩定，能夠接收與思考資訊
                 </li>
                 <li class="flex items-start">
-                  <span class="text-green-400 mr-2">✓</span>
+                  <span class="mr-2 font-bold" style="color: var(--olive);">✓</span>
                   願意保持開放，但也會獨立思考
                 </li>
                 <li class="flex items-start">
-                  <span class="text-green-400 mr-2">✓</span>
+                  <span class="mr-2 font-bold" style="color: var(--olive);">✓</span>
                   理解命理是參考工具，不是絕對真理
                 </li>
               </ul>
             </div>
 
-            <div class="card p-6 sm:p-8">
-              <h3 class="font-medium mb-4 flex items-center text-amber-300 text-lg">
-                <span class="w-8 h-8 rounded-full bg-amber-900/30 flex items-center justify-center mr-3">
-                  <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            <div class="p-6 sm:p-8 rounded-xl border" style="background-color: var(--amber-bg); border-color: #E7D6B8;">
+              <h3 class="font-sans-ui font-semibold mb-4 flex items-center text-base" style="color: var(--amber-earth);">
+                <span class="w-7 h-7 rounded-full flex items-center justify-center mr-3" style="background-color: rgba(143, 91, 20, 0.12);">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                   </svg>
                 </span>
                 建議暫緩的情況
               </h3>
-              <ul class="space-y-3 content-text" style="color: var(--color-muted);">
+              <ul class="space-y-3 content-text" style="color: var(--ink-body);">
                 <li class="flex items-start">
-                  <span class="text-amber-300 mr-2">△</span>
+                  <span class="mr-2" style="color: var(--amber-earth);">△</span>
                   正處於急性情緒危機或精神狀態不穩
                 </li>
                 <li class="flex items-start">
-                  <span class="text-amber-300 mr-2">△</span>
+                  <span class="mr-2" style="color: var(--amber-earth);">△</span>
                   期待命理師直接告訴你「該怎麼做」
                 </li>
                 <li class="flex items-start">
-                  <span class="text-amber-300 mr-2">△</span>
+                  <span class="mr-2" style="color: var(--amber-earth);">△</span>
                   想要聽到特定的答案，否則無法接受
                 </li>
                 <li class="flex items-start">
-                  <span class="text-amber-300 mr-2">△</span>
+                  <span class="mr-2" style="color: var(--amber-earth);">△</span>
                   希望透過命理控制或預測他人
                 </li>
               </ul>
-              <p class="text-sm mt-4 pt-4 border-t" style="color: var(--color-muted); border-color: rgba(201, 169, 97, 0.15);">
+              <p class="font-sans-ui text-xs mt-5 pt-4 border-t" style="color: var(--ink-muted); border-color: #E7D6B8;">
                 ＊如果不確定自己的狀態是否適合，歡迎先聊聊，我們可以一起評估
               </p>
             </div>
           </div>
-          <div class="card p-8">
-            <h3 class="font-medium mb-4 text-lg">專業界線說明</h3>
-            <p class="content-text mb-4" style="color: var(--color-muted);">命理諮詢不是心理療法、醫療診斷或法律建議的替代品。以下情況，我會建議您優先尋求相關專業協助：</p>
-            <ul class="space-y-2 content-text mb-4" style="color: var(--color-muted);">
+
+          <div class="editorial-card p-7 sm:p-8">
+            <h3 class="font-sans-ui font-semibold mb-4 text-base" style="color: var(--ink);">專業界線說明</h3>
+            <p class="content-text mb-4" style="color: var(--ink-muted);">命理諮詢不是心理療法、醫療診斷或法律建議的替代品。以下情況，我會建議您優先尋求相關專業協助：</p>
+            <ul class="space-y-2 content-text mb-4" style="color: var(--ink-body);">
               <li>• 持續的情緒低落、焦慮或創傷反應 → 心理諮商</li>
               <li>• 身體健康問題 → 醫療專業</li>
               <li>• 法律糾紛或權益問題 → 法律諮詢</li>
               <li>• 財務規劃與投資決策 → 財務顧問</li>
             </ul>
-            <p class="content-text" style="color: var(--color-muted);">這不是推卸，而是尊重不同專業的邊界。命理可以作為自我理解的輔助工具，但不應該取代其他專業的功能。不提供偏財預測、生死言論、或傷害他人的術法服務。我們提供專業的人生與運勢解析。</p>
+            <p class="content-text" style="color: var(--ink-muted);">這不是推卸，而是尊重不同專業的邊界。命理可以作為自我理解的輔助工具，但不應該取代其他專業的功能。不提供偏財預測、生死言論、或傷害他人的術法服務。我們提供專業的人生與運勢解析。</p>
           </div>
-          <div class="card p-8">
-            <h3 class="font-medium mb-4 text-lg">隱私權與免責聲明</h3>
-            <div class="space-y-4 content-text" style="color: var(--color-muted);">
+
+          <div class="oat-card p-7 sm:p-8">
+            <h3 class="font-sans-ui font-semibold mb-4 text-base" style="color: var(--ink);">隱私權與免責聲明</h3>
+            <div class="space-y-4 content-text" style="color: var(--ink-muted);">
               <div>
-                <p class="font-medium" style="color: var(--color-text);">個人資料保護</p>
+                <p class="font-sans-ui font-semibold text-sm mb-1" style="color: var(--ink);">個人資料保護</p>
                 <p>本工作室僅於諮詢目的範圍內使用個人資料，不對外揭露、不轉交第三方，並妥善保存。</p>
               </div>
               <div>
-                <p class="font-medium" style="color: var(--color-text);">內容聲明</p>
+                <p class="font-sans-ui font-semibold text-sm mb-1" style="color: var(--ink);">內容聲明</p>
                 <p>本站內容屬命理諮詢與人生參考，不構成醫療、法律或投資建議。</p>
               </div>
             </div>
@@ -585,9 +714,20 @@
 
     </main>
 
-    <footer class="border-t py-10 px-6 text-center">
-      <p class="text-xs mb-2" style="color: var(--color-accent);">富日閣 ｜ 八字命理工作室</p>
-      <p class="text-xs" style="color: var(--color-muted); letter-spacing: 0.05em;">理解自己，是一輩子的練習</p>
+    <!-- Anthropic 深墨黑收尾頁尾帶 -->
+    <footer class="py-14 px-6 text-center" style="background-color: var(--surface-dark); color: var(--canvas);">
+      <div class="max-w-4xl mx-auto">
+        <p class="font-serif-editorial text-lg tracking-widest mb-2" style="color: var(--gold);">富日閣 ｜ 八字命理工作室</p>
+        <p class="text-sm mb-8" style="color: #B0AEA5; letter-spacing: 0.08em;">理解自己，是一輩子的練習</p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-8 font-sans-ui text-xs">
+          <a href="Bazi.html" class="px-4 py-2 rounded-full border transition-colors hover:bg-white/10" style="border-color: #3D3D3A; color: var(--canvas);">線上八字排盤</a>
+          <a href="lucky-days-2026.html" class="px-4 py-2 rounded-full border transition-colors hover:bg-white/10" style="border-color: #3D3D3A; color: var(--canvas);">2026 天赦日全紀錄</a>
+          <a href="https://lin.ee/OAcL5PRd" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full transition-colors hover:opacity-90" style="background-color: var(--gold); color: var(--surface-dark); font-weight: 600;">LINE 官方預約（@702epsyl）</a>
+        </div>
+
+        <p class="font-sans-ui text-xs" style="color: #787770;">&copy; 2026 富日閣版權所有</p>
+      </div>
     </footer>
   </div>
 
@@ -615,7 +755,6 @@
 
   // 3. Tab 切換邏輯 (確保 DOM 載入後執行)
   document.addEventListener('DOMContentLoaded', () => {
-    // 初始化內容
     updateUI(defaultConfig);
 
     const tabButtons = document.querySelectorAll('.tab-btn');
@@ -624,12 +763,10 @@
     tabButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         const targetTab = btn.dataset.tab;
-        
-        // 切換按鈕狀態
+
         tabButtons.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        
-        // 切換內容顯示
+
         tabContents.forEach(content => {
           if (content.id === targetTab) {
             content.classList.remove('hidden');
@@ -653,18 +790,10 @@
     }
   }
 
-  // 5. SDK 兼容性處理 (如果未來要接 SDK，這段會保護它不報錯)
+  // 5. SDK 兼容性處理
   window.onConfigChange = (cfg) => {
-    updateUI({...defaultConfig, ...cfg});
+    updateUI({ ...defaultConfig, ...cfg });
   };
-</script>
+  </script>
 </body>
-
 </html>
-
-
-
-
-
-
-
