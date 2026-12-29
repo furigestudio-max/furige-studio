@@ -9,9 +9,9 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="富日閣｜八字命理工作室">
   <meta property="og:description" content="命不是用來被預言，而是用來被理解；不是被動承受，而是主動選擇。提供八字論命、擇日、風水與姓名學諮詢。">
-  <meta property="og:image" content="icon.png">
-  <link rel="icon" href="icon.png" type="image/png">
-  <link rel="apple-touch-icon" href="icon.png">
+  <meta property="og:image" content="assets/furige-logo-main-dark.png">
+  <link rel="icon" href="assets/furige-logo-icon-dark.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/furige-logo-icon-dark.png">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;600&family=Playfair+Display:wght@400;500&display=swap');
@@ -19,11 +19,11 @@
     /* Oura × Anthropic × 富日閣 設計變數系統 */
     :root {
       --canvas: #FAF9F5;           /* Anthropic 暖象牙主畫布 */
-      --cream: #F7F1E8;            /* Oura 溫潤宣紙奶油底 */
+      --cream: #F5EFE3;            /* 溫潤宣紙奶油底（與品牌素材無縫融合） */
       --surface-white: #FFFFFF;    /* 純淨閱讀卡片 */
       --surface-oat: #F5F4ED;      /* Anthropic 燕麥淺卡 */
       --surface-pill: #E8E6DC;     /* Anthropic 燕麥膠囊 */
-      --surface-dark: #141413;     /* Anthropic 深墨黑框架帶 */
+      --surface-dark: #1E2A38;     /* 品牌深藏青墨框架帶（與深色橫幅無縫融合） */
 
       --ink: #141413;              /* 主墨黑 */
       --ink-body: #30302E;         /* 正文深炭墨 */
@@ -60,9 +60,9 @@
       font-family: 'Playfair Display', 'Noto Serif TC', serif;
     }
 
-    /* Hero 溫潤漸層畫布 */
+    /* Hero 溫潤宣紙畫布（純色 #F5EFE3 與橫式 Banner 100% 無接縫融合） */
     .hero-canvas {
-      background: linear-gradient(180deg, var(--cream) 0%, var(--canvas) 100%);
+      background-color: var(--cream);
       border-bottom: 1px solid var(--hairline);
     }
 
@@ -181,7 +181,7 @@
     <div class="w-full border-b" style="background-color: var(--cream); border-color: var(--hairline);">
       <div class="max-w-4xl mx-auto px-5 py-3 flex items-center justify-between gap-4 font-sans-ui text-xs">
         <div class="flex items-center gap-2.5">
-          <img src="icon.png" alt="富日閣" class="w-6 h-6 rounded-full object-contain border" style="border-color: var(--hairline);">
+          <img src="assets/furige-logo-icon-light.png" alt="富日閣" class="w-7 h-7 rounded-full object-cover border" style="border-color: var(--hairline);">
           <span class="font-medium tracking-widest" style="color: var(--ink);">富日閣</span>
           <span class="hidden sm:inline" style="color: var(--ink-subtle);">· 正統三元地理與八字命理</span>
         </div>
@@ -193,18 +193,15 @@
       </div>
     </div>
 
-    <!-- Hero 首屏（Oura 靜謐留白 × 富日閣人文氣場） -->
-    <header class="hero-canvas py-16 md:py-24 px-6 text-center">
+    <!-- Hero 首屏（Oura 靜謐留白 × 富日閣橫式品牌主視覺） -->
+    <header class="hero-canvas py-14 md:py-20 px-6 text-center">
       <div class="max-w-2xl mx-auto">
-        <div class="w-20 h-20 rounded-full mx-auto mb-7 p-1.5 bg-white shadow-sm flex items-center justify-center border" style="border-color: var(--hairline);">
-          <img src="icon.png" alt="富日閣 Logo" class="w-full h-full rounded-full object-contain">
+        <h1 id="studio-name" class="sr-only">富日閣</h1>
+        <div class="mb-7 flex justify-center">
+          <img src="assets/furige-logo-header-light.png" alt="富日閣｜八字命理工作室 · 慶昇老師主理" class="w-full max-w-[520px] h-auto select-none">
         </div>
 
-        <p class="eyebrow mb-4">八字命理工作室 · 慶昇老師主理</p>
-
-        <h1 id="studio-name" class="font-serif-editorial text-5xl md:text-6xl font-normal mb-6" style="letter-spacing: 0.2em; color: var(--ink);">富日閣</h1>
-
-        <p id="tagline" class="max-w-lg mx-auto text-base md:text-lg font-normal leading-loose mb-10" style="color: var(--ink-muted);">
+        <p id="tagline" class="max-w-lg mx-auto text-base md:text-lg font-normal leading-loose mb-9" style="color: var(--ink-muted);">
           命不是用來被預言，而是用來被理解；<br>不是被動承受，而是主動選擇。
         </p>
 
@@ -714,19 +711,21 @@
 
     </main>
 
-    <!-- Anthropic 深墨黑收尾頁尾帶 -->
+    <!-- 品牌深藏青墨收尾頁尾帶（與深色橫幅無縫融合） -->
     <footer class="py-14 px-6 text-center" style="background-color: var(--surface-dark); color: var(--canvas);">
       <div class="max-w-4xl mx-auto">
-        <p class="font-serif-editorial text-lg tracking-widest mb-2" style="color: var(--gold);">富日閣 ｜ 八字命理工作室</p>
-        <p class="text-sm mb-8" style="color: #B0AEA5; letter-spacing: 0.08em;">理解自己，是一輩子的練習</p>
+        <div class="mb-5 flex justify-center">
+          <img src="assets/furige-logo-header-dark.png" alt="富日閣｜八字命理工作室" class="w-full max-w-[300px] h-auto select-none">
+        </div>
+        <p class="text-sm mb-8" style="color: #C7CFD8; letter-spacing: 0.08em;">理解自己，是一輩子的練習</p>
 
         <div class="flex flex-wrap items-center justify-center gap-3 mb-8 font-sans-ui text-xs">
-          <a href="Bazi.html" class="px-4 py-2 rounded-full border transition-colors hover:bg-white/10" style="border-color: #3D3D3A; color: var(--canvas);">線上八字排盤</a>
-          <a href="lucky-days-2026.html" class="px-4 py-2 rounded-full border transition-colors hover:bg-white/10" style="border-color: #3D3D3A; color: var(--canvas);">2026 天赦日全紀錄</a>
+          <a href="Bazi.html" class="px-4 py-2 rounded-full border transition-colors hover:bg-white/10" style="border-color: rgba(250, 249, 245, 0.25); color: var(--canvas);">線上八字排盤</a>
+          <a href="lucky-days-2026.html" class="px-4 py-2 rounded-full border transition-colors hover:bg-white/10" style="border-color: rgba(250, 249, 245, 0.25); color: var(--canvas);">2026 天赦日全紀錄</a>
           <a href="https://lin.ee/OAcL5PRd" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full transition-colors hover:opacity-90" style="background-color: var(--gold); color: var(--surface-dark); font-weight: 600;">LINE 官方預約（@702epsyl）</a>
         </div>
 
-        <p class="font-sans-ui text-xs" style="color: #787770;">&copy; 2026 富日閣版權所有</p>
+        <p class="font-sans-ui text-xs" style="color: #8C99A6;">&copy; 2026 富日閣版權所有</p>
       </div>
     </footer>
   </div>
