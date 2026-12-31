@@ -227,6 +227,7 @@
           <button class="tab-btn flex-shrink-0 px-4 py-2 text-sm tracking-wide" data-tab="faq">常見問題</button>
           <button class="tab-btn flex-shrink-0 px-4 py-2 text-sm tracking-wide" data-tab="aftercare">論命之後</button>
           <button class="tab-btn flex-shrink-0 px-4 py-2 text-sm tracking-wide" data-tab="preparation">諮詢準備</button>
+          <a class="furige-nav-booking flex-shrink-0 text-sm tracking-wide" href="https://liff.line.me/2013507361-whRnd0ol">線上預約審批</a>
         </div>
       </div>
     </nav>
@@ -794,5 +795,17 @@
     updateUI({ ...defaultConfig, ...cfg });
   };
   </script>
+
+  <!-- 富日閣主站整合片段：線上預約審批懸浮按鈕與導覽列樣式 -->
+  <style>
+  .furige-booking-fab{position:fixed;right:20px;bottom:20px;z-index:9999;background:#B08D57;color:#1E2A38;
+  font-weight:700;padding:14px 22px;border-radius:999px;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.25);
+  font-family:"Noto Serif TC",serif;letter-spacing:.05em}
+  .furige-booking-fab:hover{background:#c4a26d}
+  .furige-nav-booking{background:#B08D57!important;color:#1E2A38!important;font-weight:700;
+  padding:8px 18px;border-radius:999px;text-decoration:none;white-space:nowrap}
+  .furige-nav-booking:hover{background:#c4a26d!important}
+  </style>
+  <a class="furige-booking-fab" href="https://liff.line.me/2013507361-whRnd0ol">線上預約審批</a>
 </body>
 </html>
